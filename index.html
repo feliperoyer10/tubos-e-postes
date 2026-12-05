@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tubos e Postes de Concreto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: direto, de fábrica, confiável
+   IDEA: folha de catálogo de pré-moldados: a peça, a cota, a medida
+   PICTURE: visor 3D grande da peça com cotas amarelas e uma pessoa de 1,70 m para escala
+   COLOUR and TYPE: branco, preto, planos cor de concreto, amarelo de segurança só nas cotas; Hanken Grotesk
+   LAYOUT: título curto, visor + ficha técnica, grade de produtos, tabela completa, contato */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#161615,#ecebe7);--mute:light-dark(#5c5b56,#a9a8a2);--conc:light-dark(#e7e6e2,#252523);--conc2:light-dark(#cfcec8,#3a3a37);--line:light-dark(#d6d5d0,#383835);--yel:#ffe600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:17px;color:inherit;text-decoration:none;line-height:1.2}
+.brand small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
+.brand .o{fill:var(--conc2)}.brand .i{fill:var(--bg)}.brand .y{fill:var(--yel)}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav a{color:inherit;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:500}
+nav a:hover{background:var(--conc)}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 12px;font-weight:800;text-wrap:balance;letter-spacing:-.02em;max-width:20ch}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 8px;font-weight:800;text-wrap:balance;letter-spacing:-.01em}
+.lead{max-width:62ch;margin:0;color:var(--mute);font-size:17px}
+.intro{padding-bottom:22px}
+.hero{padding-top:0}
+.viewer{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+#stage{position:relative;height:clamp(420px,66vh,680px);background:var(--conc);outline:none;cursor:grab;touch-action:none}
+#stage:active{cursor:grabbing}
+#stage:focus-visible{box-shadow:inset 0 0 0 3px var(--ink)}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;left:0;top:0;background:var(--yel);color:#111;font-weight:700;font-size:13px;line-height:1.3;padding:3px 8px;border-radius:3px;white-space:nowrap;box-shadow:0 1px 0 rgba(0,0,0,.3)}
+.tag.soft{background:var(--bg);color:var(--ink);font-weight:600;border:1px solid var(--line);box-shadow:none}
+.sec{position:absolute;right:12px;top:12px;width:min(46%,250px);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px 6px;pointer-events:none}
+.sec svg{display:block;width:100%;height:auto}
+.sec p{margin:2px 0;font-size:12px;line-height:1.3;color:var(--mute);font-weight:600}
+.sec p:first-child{color:var(--ink);font-size:13px}
+.tools{gap:4px!important;left:8px!important;right:8px!important;bottom:8px!important}
+.tools .btn{min-height:32px;padding:0 9px;font-size:13px;border-radius:6px}
+.tools .btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tools .btn.sq{width:32px;padding:0;font-size:17px}
+#tags.nofe .fe{display:none}
+#tags.nodim .tag:not(.fe){display:none}
+.hint{position:absolute;left:14px;top:12px;font-size:13px;color:var(--mute);pointer-events:none}
+.tools{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.sq{width:44px;padding:0;font-size:20px}
+button:focus-visible,a:focus-visible,tr:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.nogl{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--mute)}
+.info{padding:clamp(20px,2.6vw,30px);display:flex;flex-direction:column;gap:16px;border-left:1px solid var(--line)}
+.fams{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin:-4px -4px 0;padding-inline:4px}
+.fams .btn{flex:none;min-height:40px;font-size:14px}
+.cat{font-size:14px;color:var(--mute);font-weight:500;margin:0}
+.pname{font-size:clamp(24px,2.6vw,32px);line-height:1.1;margin:2px 0 0;font-weight:800;letter-spacing:-.01em}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips:empty{display:none}
+.len{display:grid;gap:4px;width:100%}
+.len span{font-weight:600}
+.len b{font-size:18px}
+.len input{width:100%;height:32px;accent-color:var(--ink);margin:0}
+.len small{color:var(--mute);font-size:13px}
+.specs{width:100%;border-collapse:collapse;font-size:16px}
+.specs th,.specs td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.specs{table-layout:fixed}
+.specs th{text-align:left;color:var(--mute);font-weight:500;padding-right:12px;width:40%}
+.specs td{text-align:right;font-weight:700;white-space:normal;overflow-wrap:anywhere}
+.uso{margin:0;color:var(--mute)}
+.act{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:auto}
+.act .btn{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.msg{font-size:14px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px;margin-top:22px}
+.card{display:flex;flex-direction:column;gap:4px;text-align:left;background:none;border:1px solid var(--line);border-radius:4px;padding:0 0 16px;cursor:pointer;color:inherit;font:inherit;overflow:hidden}
+.card:hover{border-color:var(--ink)}
+.card[aria-current=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.card .th{aspect-ratio:4/3;background:var(--conc);display:block;margin-bottom:10px}
+.card img{width:100%;height:100%;object-fit:contain;display:block}
+.card b{padding:0 16px;font-size:17px}
+.card .s{padding:0 16px;color:var(--mute);font-size:14px}
+.gray{background:var(--conc)}
+.scroll{overflow-x:auto;margin-top:22px}
+.all{width:100%;border-collapse:collapse;background:var(--bg);font-size:15px}
+.all th,.all td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:left}
+.all thead th{font-size:14px;color:var(--mute);font-weight:500;border-bottom:2px solid var(--ink)}
+.all tbody tr{cursor:pointer}
+.all tbody tr:hover{background:var(--conc)}
+.all td:first-child{font-weight:700}
+.all .num{text-align:right;white-space:nowrap}
+.note{font-size:14px;color:var(--mute);margin:14px 0 0}
+.contact{background:var(--ink);color:var(--bg)}
+.contact .lead{color:inherit;opacity:.8}
+.cgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.clist{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:18px;font-weight:700}
+.clist a{color:inherit}
+.clist span{display:block;font-size:14px;font-weight:500;opacity:.75}
+footer{padding:18px max(5vw,16px);font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+@media(max-width:860px){.viewer{grid-template-columns:minmax(0,1fr)}.info{border-left:0;border-top:1px solid var(--line)}#stage{height:clamp(360px,60vh,520px)}.cgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){nav{width:100%}nav a{padding:10px 10px}.hint{display:none}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:500}.stack td:empty{display:none}.all .num{text-align:start}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#inicio">
+    <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><circle class="o" cx="19" cy="19" r="18"/><circle class="i" cx="19" cy="19" r="11"/><rect class="y" x="17" y="1" width="4" height="7"/></svg>
+    <span>Tubos e Postes de Concreto<small>Fábrica em São Vendelino – RS</small></span>
+  </a>
+  <nav aria-label="Seções">
+    <a href="#inicio">Ver em 3D</a><a href="#produtos">Produtos</a><a href="#medidas">Tabela de medidas</a><a href="#contato">Orçamento</a>
+  </nav>
+</header>
+
+<main id="inicio">
+  <section class="band intro"><div class="wrap">
+    <h1>Cada peça em 3D, com as medidas</h1>
+    <p class="lead">Tubos, drenos, calhas e postes de concreto com fabricação própria em São Vendelino. Escolha o produto, gire a peça e confira diâmetro, seção, comprimento e peso aproximado.</p>
+  </div></section>
+
+  <section class="band hero"><div class="wrap">
+    <div class="viewer">
+      <div id="stage" tabindex="0" aria-label="Visualização 3D do produto. Use as setas para girar.">
+        <canvas id="cv"></canvas>
+        <div id="tags"></div>
+        <div class="sec" id="sec" hidden></div>
+        <span class="hint">Arraste para girar e inclinar</span>
+        <div class="tools">
+          <button class="btn" id="bSpin" aria-pressed="true">Girar</button>
+          <button class="btn" id="bDim" aria-pressed="true">Medidas</button>
+          <button class="btn" id="bPerson" aria-pressed="false" hidden>Pessoa</button>
+          <button class="btn" id="bFerro" aria-pressed="false" hidden>Ver ferro</button>
+          <button class="btn" id="bLie" aria-pressed="false" hidden>Deitar</button>
+          <button class="btn" id="bTxt" aria-pressed="false" hidden>Textos do ferro</button>
+          <button class="btn" id="bSec" aria-pressed="false" hidden>Medidas da ponta</button>
+          <button class="btn sq" id="bIn" aria-label="Aproximar">+</button>
+          <button class="btn sq" id="bOut" aria-label="Afastar">−</button>
+        </div>
+      </div>
+      <div class="info">
+        <div class="fams" id="fams" role="group" aria-label="Produtos"></div>
+        <div>
+          <p class="cat" id="pcat"></p>
+          <h2 class="pname" id="pname"></h2>
+        </div>
+        <div class="chips" id="chips" role="group" aria-label="Medidas disponíveis"></div>
+        <table class="specs"><tbody id="specs"></tbody></table>
+        <p class="uso" id="puso"></p>
+        <div class="act"><button class="btn" id="bCopy">Copiar pedido deste produto</button><span class="msg" id="msg" role="status"></span></div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="band" id="produtos"><div class="wrap">
+    <h2>Produtos</h2>
+    <p class="lead">Toque em um produto para abrir no visor 3D.</p>
+    <div class="grid" id="grid"></div>
+  </div></section>
+
+  <section class="band gray" id="medidas"><div class="wrap">
+    <h2>Tabela de medidas</h2>
+    <p class="lead">Todos os produtos e medidas numa lista só. Toque numa linha para ver a peça em 3D.</p>
+    <div class="scroll">
+      <table class="all stack">
+        <thead><tr><th>Produto</th><th>Linha</th><th>Medidas</th><th class="num">Peso aprox.</th></tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+    <p class="note">Medidas nominais; podem variar alguns milímetros de uma forma para outra. Peso calculado para concreto a 2.400 kg/m³.</p>
+  </div></section>
+
+  <section class="band contact" id="contato"><div class="wrap cgrid">
+    <div>
+      <h2>Peça seu orçamento</h2>
+      <p class="lead">Diga o produto, a medida e a quantidade. A fábrica responde com preço e prazo de retirada ou entrega.</p>
+    </div>
+    <ul class="clist" id="clist"></ul>
+  </div></section>
+</main>
+<footer><div class="wrap">Tubos e Postes de Concreto · São Vendelino – RS</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+/* Contato: preencha para aparecer no site */
+const CONTATO={whats:'',fone:'',local:'São Vendelino – RS'};
+
+const $=s=>document.querySelector(s);
+const R=v=>Math.round(v*1000)/10;
+const n1=x=>Number.isInteger(x)?String(x):x.toFixed(1).replace('.',',');
+const fcm=v=>n1(R(v))+' cm';
+const fmm=v=>n1(Math.round(v*10000)/10)+' mm';
+const fm=v=>v.toFixed(2).replace('.',',')+' m';
+const nm=H=>Number.isInteger(H)?H+'m':H.toFixed(2).replace('.',',')+'m';
+const sec=(a,b)=>n1(R(a))+' × '+n1(R(b))+' cm';
+const secP=v=>v.a2?n1(R(v.a))+'/'+n1(R(v.a2))+' × '+n1(R(v.b))+' cm':sec(v.a,v.b);
+const RHO=2400;
+const luzN=v=>v.t=='luz'&&v.Lf&&v.H<v.Lf?{...v,At:v.Ab+(v.At-v.Ab)*v.H/v.Lf,Bt:v.Bb+(v.Bt-v.Bb)*v.H/v.Lf,ht:v.hb+(v.ht-v.hb)*v.H/v.Lf}:v;
+
+const tubo=(n,k,di,e,x)=>Object.assign({n,k,t:'tubo',di,e,L:1},x||{});
+const F=[
+ {id:'tubos',nome:'Tubos de concreto',cat:'Tubos',uso:'Para bueiros, travessias de estradas e acessos, saída de água da chuva e redes pluviais.',v:[tubo('Tubo de 20','Ø 20',.20,.032,{m:.02,f:.024,me:.014,fe:.013}),tubo('Tubo de 30','Ø 30',.30,.032,{m:.02,f:.02,me:.014,fe:.015}),tubo('Tubo de 40','Ø 40',.40,.044,{m:.0185,f:.021,me:.019,fe:.019}),tubo('Tubo de 60','Ø 60',.60,.062,{m:.033,f:.027,me:.030,fe:.021})]},
+ {id:'dreno',nome:'Dreno de 20',cat:'Tubos',uso:'Tubo com furos para tirar a água do solo: valas de drenagem, lavouras, pátios e muros de arrimo.',v:[tubo('Dreno de 20','Ø 20',.20,.032,{furos:1,m:.02,f:.024,me:.014,fe:.013})]},
+ {id:'meiacana',nome:'Calha de 20',cat:'Calhas',uso:'Calha meia-cana para conduzir água em valetas, beiras de estrada e pátios.',v:[{n:'Calha de 20',k:'Ø 20',t:'meia',di:.20,e:.032,L:1,m:.02,f:.024,me:.014,fe:.013}]},
+ {id:'calhas',nome:'Calhas com ferro',cat:'Calhas',uso:'Canaleta armada em peças de 0,50 m, para escoar água em pátios, garagens e calçadas.',v:[{n:'Calha de 20 de meio metro com ferro',k:'De 20',t:'bloco',di:.20,w:.275,h:.135,L:.5,qf:[.21,.40]},{n:'Calha rasa 0,50m com ferro',k:'Rasa',t:'canal',w:.277,h:.07,e:.058,fb:.041,L:.5,qf:[.21,.40]}]},
+ {id:'cerca',nome:'Postes de cerca',cat:'Postes',th:2,aj:[1,3],pre:'Poste ',uso:'Para cercas, parreirais e divisas de terreno. Comprimento sob medida, até 3 m.',v:[1.6,1.8,2,2.2,2.4,2.6,3].map(H=>({n:'Poste '+nm(H),k:fm(H),t:'poste',a:.118,a2:.095,b:.088,H,fp:1,fa:[.25,.30],rt:1}))},
+ {id:'p10',nome:'Poste 10×10',cat:'Postes',aj:[1,3],pre:'Poste 10x10x',uso:'Poste mais robusto para mourões, cantos de cerca e portões.',v:[{n:'Poste 10x10x2,50m',k:'2,50 m',t:'poste',a:.108,a2:.10,b:.096,H:2.5}]},
+ {id:'p11',nome:'Postes 11×14',aj:[1.5,3],pre:'Poste 11x14x',cat:'Postes',uso:'Postes reforçados, de seção maior, para mourões de canto, portões, alambrados e pequenas estruturas.',v:[[.14,2.5]].map(([s,H])=>({n:'Poste 11x'+n1(R(s))+'x'+nm(H),k:'11×'+n1(R(s))+' · '+fm(H),t:'poste',a:.16,a2:.136,b:.11,H,fp:1,fd:.006,est:.25}))},
+ {id:'p16',nome:'Postes 16×14',aj:[1.5,4.3],pre:'Poste 16x14x',cat:'Postes',uso:'Poste reforçado de seção grande, para portões, cantos de alambrado e estruturas que pedem mais força.',v:[3.5,4].map(H=>({n:'Poste 16x14x'+nm(H),k:'16×14 · '+fm(H),t:'poste',a:.195,a2:.16,b:.135,H}))},
+ {id:'curvado',nome:'Poste curvado',cat:'Postes',aj:[1.5,2.9],pre:'Poste curvado ',uso:'Poste com a ponta inclinada a 45°, para cercas de segurança com arame farpado ou concertina.',v:[2.3,2.7].map(H=>({n:'Poste curvado '+nm(H),k:fm(H),t:'curvo',a:.129,a2:.097,b:.085,H,pi:.285,po:.34,fp:1,rt:1}))},
+ {id:'varal',nome:'Poste de varal',cat:'Postes',aj:[1.5,2.7],pre:'Poste de varal ',uso:'Poste em T para varal de roupas, com travessa no topo para prender os arames.',v:[{n:'Poste de varal 2,50m',k:'2,50 m',t:'varal',a:.115,a2:.092,b:.094,H:2.5,tr:.705,fu:.05,fp:1,vt:.62,fa:[.25,.30]}]},
+ {id:'luz',nome:'Poste de luz',cat:'Postes',aj:[3,7],pre:'Poste de luz ',th:1,uso:'Poste para entrada de energia e iluminação de pátios, galpões e propriedades rurais.',v:[4.2,5,6,7].map(H=>({n:'Poste de luz '+nm(H),k:fm(H),t:'luz',Ab:.151,Bb:.14,hb:.137,At:.098,Bt:.105,ht:.107,ch:.012,Lf:7,H}))}
+];
+
+function info(v){v=luzN(v);
+ const r=[];let vol,s;
+ if(v.t=='tubo'||v.t=='meia'){const ri=v.di/2,ro=ri+v.e;vol=Math.PI*(ro*ro-ri*ri)*v.L*(v.t=='meia'?.5:1);
+  if(v.m){const rm=ri+(v.me||v.e/2),rf=ro-(v.fe||v.e/2);vol-=Math.PI*((ro*ro-rm*rm)*v.m+(rf*rf-ri*ri)*(v.f||0))*(v.t=='meia'?.5:1)}
+  r.push(['Diâmetro interno',fcm(v.di)],[v.t=='meia'?'Largura externa':'Diâmetro externo',fcm(2*ro)],['Parede',fcm(v.e)],['Comprimento',fm(v.L)]);
+  if(v.m||v.me)r.push(['Encaixe macho',[v.m&&fmm(v.m),v.me&&'esp. '+fmm(v.me)].filter(Boolean).join(' · ')]);if(v.f||v.fe)r.push(['Encaixe fêmea',[v.f&&fmm(v.f)+' de fundo',v.fe&&'esp. '+fmm(v.fe)].filter(Boolean).join(' · ')]);
+  if(v.furos)r.push(['Furos','Sim, para drenagem']);
+  s='Ø int. '+fcm(v.di)+' · '+(v.t=='meia'?'larg. ':'Ø ext. ')+fcm(2*ro)+' · '+fm(v.L)+(v.m?(v.f?' · macho e fêmea':' · com macho'):'')+(v.furos?' · com furos':'');}
+ else if(v.t=='canal'){const cc=v.w/2-v.e,sg=v.h-(v.fb||v.e);if(v.fb){const Rr=(cc*cc+sg*sg)/(2*sg),th=2*Math.asin(cc/Rr);vol=(v.w*v.h-Rr*Rr/2*(th-Math.sin(th)))*v.L}else vol=(v.w*v.h-2*cc*sg)*v.L;
+  r.push(['Largura',fcm(v.w)],['Altura',fcm(v.h)],['Parede',fcm(v.e)]);if(v.fb)r.push(['Canal',fcm(2*cc)+' larg. · '+fcm(sg)+' fundo, curvo']);r.push(['Comprimento',fm(v.L)],['Armação',v.qf?'Quadro de ferro 5 mm, '+n1(R(v.qf[0]))+' × '+n1(R(v.qf[1]))+' cm no fundo':'Com ferro']);
+  s=fcm(v.w)+' larg. · '+fcm(v.h)+' alt. · '+fm(v.L);}
+ else if(v.t=='bloco'){const rr=v.di/2;vol=(v.w*v.h-Math.PI*rr*rr/2)*v.L;
+  r.push(['Meia-cana','Ø '+fcm(v.di)],['Largura',fcm(v.w)],['Altura',fcm(v.h)],['Fundo',fcm(v.h-rr)],['Comprimento',fm(v.L)],['Armação','Quadro de ferro 5 mm, 21 × 40 cm no fundo']);
+  s='meia-cana Ø '+fcm(v.di)+' · '+n1(R(v.w))+' × '+n1(R(v.h))+' cm · '+fm(v.L);}
+ else if(v.t=='poste'){vol=(v.a+(v.a2||v.a))/2*v.b*v.H;if(!v.a2)r.push(['Seção',sec(v.a,v.b)]);else r.push(['Seção','Trapézio'],['Lado maior',fcm(v.a)],['Lado menor',fcm(v.a2)],['Altura da seção',fcm(v.b)],['Acabamento','Lado maior áspero, demais lados lisos']);if(v.rt)r.push(['Ponta','Arredondada em cima']);if(v.fp)r.push(['Armação','4 ferros de '+n1((v.fd||.005)*1000)+' mm de '+fm(v.H-.08)+', a 1,5 cm das faces e 1 cm das laterais'+(v.est?', estribo a cada '+fcm(v.est):'')+(v.fa?' + 2 ferros de apoio de '+fcm(v.fa[1])+' no centro da largura, entre os outros ferros, a '+fcm(v.fa[0])+' da base':'')]);r.push(['Comprimento',fm(v.H)]);s=secP(v)+' · '+fm(v.H);}
+ else if(v.t=='curvo'){vol=(v.a+(v.a2||v.a))/2*v.b*(v.pi?v.H+v.po-v.pi:v.H);if(v.a2)r.push(['Seção','Trapézio'],['Lado maior',fcm(v.a)],['Lado menor',fcm(v.a2)],['Altura da seção',fcm(v.b)]);else r.push(['Seção',sec(v.a,v.b)]);if(v.pi)r.push(['Comprimento por dentro',fm(v.H)],['Parte reta por dentro',fm(v.H-v.pi)],['Ponta a 45°',fcm(v.pi)+' por dentro · '+fcm(v.po)+' por fora'+(v.rt?', arredondada':'')]);else r.push(['Comprimento total',fm(v.H)],['Parte reta',fm(v.H-v.c)],['Ponta inclinada',fcm(v.c)+' a 45°']);if(v.fp)r.push(['Armação','4 ferros de '+n1((v.fd||.005)*1000)+' mm']);s=secP(v)+' · '+fm(v.H)+(v.pi?' por dentro':'')+' · ponta a 45°';}
+ else if(v.t=='varal'){const bb=v.b||v.a;vol=(v.a+(v.a2||v.a))/2*bb*(v.H+v.tr-v.a);if(v.a2)r.push(['Seção','Trapézio'],['Lado maior',fcm(v.a)],['Lado menor',fcm(v.a2)],['Altura da seção',fcm(bb)]);else r.push(['Seção',sec(v.a,v.a)]);r.push(['Altura do poste',fm(v.H)],['Cabeça (fora a fora)',fcm(v.tr)]);if(v.fu)r.push(['Furos na cabeça','3: a '+fcm(v.fu)+' de cada ponta e 1 no meio']);if(v.fp)r.push(['Armação','4 ferros dobrados, que sobem no poste e entram na cabeça'+(v.vt?' + 2 ferros de '+fcm(v.vt)+' em cima dos furos':'')+(v.fa?' + 2 ferros de apoio de '+fcm(v.fa[1])+', a '+fcm(v.fa[0])+' da base':'')]);s=secP(v)+' · '+fm(v.H)+' · cabeça '+fcm(v.tr)+(v.fu?' · 3 furos':'');}
+ else{const ar=(a,b,h)=>(a+b)/2*h-2*((v.ch||0)/Math.SQRT2)**2,A0=ar(v.Ab,v.Bb,v.hb),A1=ar(v.At,v.Bt,v.ht),Am=ar((v.Ab+v.At)/2,(v.Bb+v.Bt)/2,(v.hb+v.ht)/2);vol=v.H*(A0+4*Am+A1)/6;const fs=(a,b,h)=>n1(R(a))+' / '+n1(R(b))+' × '+n1(R(h))+' cm';r.push(['Seção na base',fs(v.Ab,v.Bb,v.hb)],['Seção no topo',fs(v.At,v.Bt,v.ht)],['Como ler','face A / face B × altura'],['Cantos','Chanfrados, uns '+fcm(v.ch)],['Comprimento',fm(v.H)]);s='base '+fs(v.Ab,v.Bb,v.hb)+' · topo '+fs(v.At,v.Bt,v.ht)+' · '+fm(v.H);}
+ const kg='≈ '+Math.round(vol*RHO)+' kg';r.push(['Peso aproximado',kg]);
+ return{rows:r,sum:s,kg};
+}
+
+let fi=0,vi=0;
+const h0=location.hash.slice(1),hi=F.findIndex(f=>f.id==h0);if(hi>=0)fi=hi;
+
+$('#fams').innerHTML=F.map((f,i)=>`<button class="btn" data-f="${i}">${f.nome}</button>`).join('');
+$('#grid').innerHTML=F.map((f,i)=>`<button class="card" data-f="${i}"><span class="th"><img id="th${i}" alt=""></span><b>${f.nome}</b><span class="s">${f.v.map(x=>x.k).join(' · ')}</span></button>`).join('');
+$('#tb').innerHTML=F.flatMap((f,i)=>f.v.map((v,j)=>{const x=info(v);return`<tr tabindex="0" data-f="${i}" data-v="${j}"><td>${v.n}</td><td>${f.cat}</td><td>${x.sum}</td><td class="num">${x.kg}</td></tr>`})).join('');
+{const c=[];const d=s=>s.replace(/\D/g,'');
+ if(CONTATO.whats)c.push(`<li><a href="https://wa.me/55${d(CONTATO.whats)}">${CONTATO.whats}</a><span>WhatsApp</span></li>`);
+ if(CONTATO.fone)c.push(`<li>${CONTATO.fone}<span>Telefone</span></li>`);
+ c.push(`<li>${CONTATO.local}<span>Retirada na fábrica</span></li>`);
+ $('#clist').innerHTML=c.join('');}
+
+const getV=()=>{const f=F[fi];return f.aj&&f.hc!=null?{...f.v[0],n:f.pre+nm(f.hc),k:fm(f.hc),H:f.hc}:f.v[vi]};
+const lenHTML=(f,v)=>`<div class="len"><span>Comprimento${f.id=='curvado'?' (medido por dentro)':''}: <b>${fm(v.H)}</b></span><input type="range" min="${f.aj[0]}" max="${f.aj[1]}" step="0.1" value="${v.H}" aria-label="Comprimento do poste"><small>Arraste para escolher, de ${fm(f.aj[0])} até ${fm(f.aj[1])}</small></div>`;
+$('#chips').addEventListener('input',e=>{if(e.target.type!='range')return;const f=F[fi];f.hc=Math.round(+e.target.value*100)/100;const v=getV(),x=info(v);$('#pname').textContent=v.n;$('#specs').innerHTML=x.rows.map(([k,val])=>`<tr><th>${k}</th><td>${val}</td></tr>`).join('');e.target.parentNode.querySelector('b').textContent=fm(v.H);if(GL)GL.load()});
+let showSec=false;
+$('#bSec').addEventListener('click',()=>{showSec=!showSec;$('#bSec').setAttribute('aria-pressed',showSec);$('#sec').hidden=!showSec||!$('#sec').innerHTML});
+function secSVG(v){
+ if(v.t!='poste'&&v.t!='curvo'&&v.t!='varal')return'';
+ const a=v.a,a2=v.a2||a,b=v.b||a,tz=!!v.a2,s=Math.min(120/a,100/b),cx=130,y0=46,y1=y0+b*s,hA=a*s/2,hB=a2*s/2,Y='#e8b800';
+ const lab=(x,y,t,r)=>{const w=t.length*7+12;return`<g${r?` transform="rotate(-90 ${x} ${y})"`:''}><rect x="${x-w/2}" y="${y-9}" width="${w}" height="18" rx="3" fill="#ffe600"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#111">${t}</text></g>`};
+ const L=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${Y}" stroke-width="2.5"/>`;
+ const hd=(x1,x2,y,ty,t)=>L(x1,y,x2,y)+L(x1,y-6,x1,y+6)+L(x2,y-6,x2,y+6)+lab((x1+x2)/2,ty,t);
+ let o=`<polygon points="${cx-hA},${y0} ${cx+hA},${y0} ${cx+hB},${y1} ${cx-hB},${y1}" fill="var(--conc)" stroke="var(--ink)" stroke-width="1.5"/>`;
+ o+=hd(cx-hA,cx+hA,y0-12,y0-27,(tz?'lado maior ':'largura ')+fcm(a));
+ if(tz)o+=hd(cx-hB,cx+hB,y1+12,y1+27,'lado menor '+fcm(a2));
+ const xs=cx-hA-16;o+=L(xs,y0,xs,y1)+L(xs-6,y0,xs+6,y0)+L(xs-6,y1,xs+6,y1)+lab(xs-15,(y0+y1)/2,(v.b?'altura ':'lado ')+fcm(b),1);
+ if(v.fp){const fr=(v.fd||.005)/2,hw=d=>a2/2+(a-a2)/2*d/b;
+  if(v.est){const P=[.015+fr,b-.015-fr].map(d=>[(hw(d)-.01-fr)*s,y1-d*s]);o+=`<polygon points="${cx-P[0][0]},${P[0][1]} ${cx+P[0][0]},${P[0][1]} ${cx+P[1][0]},${P[1][1]} ${cx-P[1][0]},${P[1][1]}" fill="none" stroke="#8a4a26" stroke-width="1.5"/>`}
+  for(const d of[.015+fr,b-.015-fr]){const x=(hw(d)-.01-fr)*s,y=y1-d*s;for(const sx of[-1,1])o+=`<circle cx="${cx+sx*x}" cy="${y}" r="${Math.max(3,fr*s)}" fill="#8a4a26"/>`}}
+ if(v.fa)for(const d of[.0175,b-.0175])o+=`<circle cx="${cx}" cy="${y1-d*s}" r="${Math.max(3,.0025*s)}" fill="#8a4a26"/>`;
+ return`<p>Seção da ponta do poste</p><svg viewBox="0 0 260 ${y1+(tz?42:14)}" role="img" aria-label="Medidas da seção">${o}</svg>`+(v.fp?'<p>● 4 ferros de '+n1((v.fd||.005)*1000)+' mm'+(v.est?', estribo a cada '+fcm(v.est):'')+(v.fa?' + 2 de apoio':'')+'</p>':'');
+}
+let GL=null;
+function panel(){
+ const f=F[fi],v=getV(),x=info(v);
+ $('#pcat').textContent=f.cat;$('#pname').textContent=v.n;$('#puso').textContent=f.uso;
+ $('#chips').innerHTML=f.aj?lenHTML(f,v):f.v.length>1?f.v.map((y,i)=>`<button class="btn" aria-pressed="${i==vi}" data-i="${i}">${y.k}</button>`).join(''):'';
+ $('#specs').innerHTML=x.rows.map(([k,val])=>`<tr><th>${k}</th><td>${val}</td></tr>`).join('');
+ {const sv=secSVG(v),el=$('#sec');$('#bSec').hidden=!sv;el.hidden=!sv||!showSec;el.innerHTML=sv}
+ document.querySelectorAll('#fams .btn').forEach((b,i)=>b.setAttribute('aria-pressed',i==fi));
+ document.querySelectorAll('.card').forEach((c,i)=>c.setAttribute('aria-current',i==fi));
+ $('#msg').textContent='';
+}
+function select(f,v,go){
+ const ch=f!=fi;fi=f;vi=v;if(F[f].aj)F[f].hc=F[f].v[v].H;panel();if(GL)GL.load()
+ try{history.replaceState(null,'','#'+F[fi].id)}catch(e){}
+ const b=document.querySelector(`#fams .btn[data-f="${fi}"]`);if(b)b.scrollIntoView({block:'nearest',inline:'nearest'});
+ if(go)$('#stage').scrollIntoView({block:'center'});
+}
+$('#fams').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)select(+b.dataset.f,F[+b.dataset.f].th||0)});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)select(fi,+b.dataset.i)});
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)select(+b.dataset.f,F[+b.dataset.f].th||0,true)});
+const rowGo=e=>{const r=e.target.closest('tr[data-f]');if(r)select(+r.dataset.f,+r.dataset.v,true)};
+$('#tb').addEventListener('click',rowGo);
+$('#tb').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();rowGo(e)}});
+$('#bCopy').addEventListener('click',()=>{
+ const t='Olá! Gostaria de um orçamento de: '+getV().n+'. Quantidade: ';
+ try{navigator.clipboard.writeText(t).then(()=>{$('#msg').textContent='Pedido copiado. Cole na conversa com a fábrica.'},()=>{$('#msg').textContent=t})}catch(e){$('#msg').textContent=t}
+});
+if(hi<0&&F[fi].th)vi=F[fi].th;
+panel();
+
+if(window.THREE){try{GL=initGL()}catch(e){GL=null}}
+if(!GL)$('#stage').insertAdjacentHTML('beforeend','<div class="nogl">Não foi possível abrir o visor 3D neste aparelho. As medidas estão ao lado e na tabela abaixo.</div>');
+
+function initGL(){
+ const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z);
+ const stage=$('#stage'),cv=$('#cv'),tags=$('#tags');
+ const ren=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+ ren.setPixelRatio(Math.min(devicePixelRatio||1,2));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.outputEncoding=T.sRGBEncoding;
+ const tex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#d6d4cd';x.fillRect(0,0,256,256);
+  for(let i=0;i<6000;i++){const g=140+Math.random()*100|0;x.fillStyle=`rgba(${g},${g},${g-6},${.2+Math.random()*.35})`;const s=Math.random()*2+.5;x.fillRect(Math.random()*256,Math.random()*256,s,s)}
+  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(2,2);t.encoding=T.sRGBEncoding;return t})();
+ const mat=new T.MeshStandardMaterial({color:0xe4e2dc,map:tex,roughness:.92,metalness:0});
+ const matD=mat.clone();matD.side=T.DoubleSide;
+ const roughMat=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#bcb9b1';x.fillRect(0,0,256,256);
+  for(let i=0;i<1400;i++){const r=1+Math.random()*6,px=Math.random()*256,py=Math.random()*256,g=120+Math.random()*120|0;x.fillStyle=`rgba(${g},${g},${g-6},.6)`;x.beginPath();x.ellipse(px,py,r,r*(.5+Math.random()*.7),Math.random()*3,0,7);x.fill()}
+  for(let i=0;i<700;i++){x.fillStyle='rgba(60,60,56,.7)';x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5)}
+  const tm=new T.CanvasTexture(c),tb=new T.CanvasTexture(c);for(const t of[tm,tb])t.wrapS=t.wrapT=T.RepeatWrapping;tm.encoding=T.sRGBEncoding;
+  return new T.MeshStandardMaterial({color:0xe4e2dc,map:tm,bumpMap:tb,bumpScale:.003,roughness:1,metalness:0})})();
+ const edgeMat=new T.LineBasicMaterial({color:0x8e8c85,transparent:true,opacity:.55});
+ const dimMat=new T.LineBasicMaterial({color:0xc79a00});
+ const dimM=new T.MeshBasicMaterial({color:0xf0c000});
+ const pmat=new T.MeshStandardMaterial({color:0x56616d,roughness:.8});
+ const holeMat=new T.MeshBasicMaterial({color:0x2b2b29});
+ const matT=mat.clone();matT.transparent=true;matT.opacity=.28;matT.depthWrite=false;
+ const ferroMat=new T.MeshStandardMaterial({color:0x8a4a26,roughness:.55,metalness:.4});
+ const ext=(s,d)=>new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false,curveSegments:56});
+ const poly=pts=>{const s=new T.Shape();pts.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));s.closePath();return s};
+ const rect=(a,b)=>poly([[-a/2,-b/2],[a/2,-b/2],[a/2,b/2],[-a/2,b/2]]);
+ const post=(a,b,H,a2)=>{const g=ext(a2?poly([[-a/2,-b/2],[a/2,-b/2],[a2/2,b/2],[-a2/2,b/2]]):rect(a,b),H);g.rotateX(-Math.PI/2);return g};
+ const rProf=(a,H)=>{const r=a/2,s=new T.Shape();s.moveTo(-r,0);s.lineTo(r,0);s.lineTo(r,H-r);s.absarc(0,H-r,r,0,Math.PI,false);s.closePath();return s};
+ const postG=(a,b,H,a2,rd)=>{if(!rd)return post(a,b,H,a2);const g=ext(rProf(a,H),b);g.translate(0,0,-b/2);const p=g.attributes.position,k=(a2||a)/a;for(let i=0;i<p.count;i++){const z=p.getZ(i);p.setX(i,p.getX(i)*(k+(1-k)*(z+b/2)/b))}g.computeVertexNormals();return g};
+
+ function person(){const g=new T.Group();const part=(geo,x,y,rz)=>{const o=new T.Mesh(geo,pmat);o.position.set(x,y,0);if(rz)o.rotation.z=rz;o.castShadow=true;g.add(o)};
+  part(new T.CylinderGeometry(.06,.05,.84,14),-.085,.42);part(new T.CylinderGeometry(.06,.05,.84,14),.085,.42);
+  part(new T.CylinderGeometry(.18,.14,.6,18),0,1.12);part(new T.SphereGeometry(.13,22,16),0,1.57);
+  part(new T.CylinderGeometry(.045,.04,.6,12),-.23,1.1,-.12);part(new T.CylinderGeometry(.045,.04,.6,12),.23,1.1,.12);return g}
+
+ function make(v,o){v=luzN(v);
+  const g=new T.Group(),P=[],TG=[];let tk=.02;
+  const add=(geo,mm)=>{const m=new T.Mesh(geo,mm||mat);m.castShadow=m.receiveShadow=true;g.add(m);g.add(new T.LineSegments(new T.EdgesGeometry(geo,25),edgeMat))};
+  const dim=(a,b,off,text)=>{const has=off.lengthSq()>1e-9,d=b.clone().sub(a).normalize(),n=has?off.clone().normalize():V(0,1,0);
+   const a2=a.clone().add(off),b2=b.clone().add(off);
+   if(has){const ex=n.clone().multiplyScalar(tk*1.4),st=n.clone().multiplyScalar(tk*.5);P.push(a.clone().add(st),a2.clone().add(ex),b.clone().add(st),b2.clone().add(ex))}
+   P.push(a2,b2);const t=d.clone().add(n).normalize().multiplyScalar(tk);for(const q of[a2,b2])P.push(q.clone().sub(t),q.clone().add(t));
+   TG.push({p:a2.clone().add(b2).multiplyScalar(.5),text})};
+  const tag=(p,text)=>TG.push({p,text,soft:1});
+  if(v.t=='tubo'||v.t=='meia'){const ri=v.di/2,ro=ri+v.e,L=v.L,zf=L/2+.003;tk=Math.max(.012,ro*.08);
+   if(v.m){const hm=v.t=='meia',rm=ri+(v.me||v.e/2),rf=ro-(v.fe||v.e/2),z0=-L/2,z1=L/2-v.m,z2=L/2,zb=z0+(v.f||0);
+    const pr=[[ro,z0],[ro,z1],[rm,z1],[rm,z2],[ri,z2],[ri,zb],[rf,zb],[rf,z0],[ro,z0]];
+    for(let i=0;i<pr.length-1;i++){const gg=new T.LatheGeometry([new T.Vector2(pr[i][0],pr[i][1]),new T.Vector2(pr[i+1][0],pr[i+1][1])],hm?36:72,hm?-Math.PI/2:0,hm?Math.PI:Math.PI*2);gg.rotateX(Math.PI/2);gg.translate(0,ro,0);add(gg,matD)}
+    if(hm)for(const sx of[1,-1]){const sg=new T.ShapeGeometry(poly(pr.slice(0,-1)));sg.rotateX(Math.PI/2);sg.scale(sx,1,1);sg.translate(0,ro,0);add(sg,matD)}
+    const ty=(hm?ro:2*ro)+.07;tag(V(0,ty,z2-v.m/2),'macho '+fmm(v.m));if(v.f)tag(V(0,ty,z0),'fêmea '+fmm(v.f));
+   }else{const s=new T.Shape();
+   if(v.t=='tubo'){s.absarc(0,ro,ro,0,Math.PI*2,false);const h=new T.Path();h.absarc(0,ro,ri,0,Math.PI*2,true);s.holes.push(h)}
+   else{s.absarc(0,ro,ro,Math.PI,Math.PI*2,false);s.lineTo(ri,ro);s.absarc(0,ro,ri,0,Math.PI,true);s.closePath()}
+   const geo=ext(s,L);geo.translate(0,0,-L/2);add(geo);}
+   if(v.furos)for(let i=0;i<5;i++)for(const ang of[50,90,130]){const th=ang*Math.PI/180,nx=Math.cos(th),ny=Math.sin(th),z=(i-2)*L/5.5+(ang==90?L/11:0);
+    const m=new T.Mesh(new T.CircleGeometry(.013,18),holeMat);m.position.set(nx*ro*1.004,ro+ny*ro*1.004,z);m.lookAt(nx*2,ro+ny*2,z);g.add(m)}
+   dim(V(ro,0,-L/2),V(ro,0,L/2),V(Math.max(.12,ro*.7),0,0),fm(L));
+   dim(V(-ri,ro,zf),V(ri,ro,zf),V(0,v.t=='meia'?Math.max(.06,ro*.5):0,0),'Ø int. '+fcm(v.di));
+   if(v.t=='tubo')dim(V(-ro,0,zf),V(-ro,2*ro,zf),V(-Math.max(.08,ro*.45),0,0),'Ø ext. '+fcm(2*ro));
+  }else if(v.t=='bloco'){const{w,h,L}=v,rr=v.di/2;tk=.012;const s=new T.Shape();
+   s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(w/2,h);s.lineTo(rr,h);s.absarc(0,h,rr,0,Math.PI,true);s.lineTo(-w/2,h);s.closePath();
+   const geo=ext(s,L);geo.translate(0,0,-L/2);add(geo,o.ferro&&v.qf?matT:mat);
+   dim(V(w/2,0,-L/2),V(w/2,0,L/2),V(.1,0,0),fm(L));dim(V(-w/2,0,L/2),V(w/2,0,L/2),V(0,0,.1),fcm(w));dim(V(-w/2,0,L/2),V(-w/2,h,L/2),V(-.08,0,0),fcm(h));dim(V(-rr,h,L/2+.003),V(rr,h,L/2+.003),V(0,.06,0),'Ø '+fcm(v.di));
+  }else if(v.t=='canal'){const{w,h,e}=v,L=v.L;tk=.012;let sh;
+   if(v.fb){const cc=w/2-e,sg=h-v.fb,Rr=(cc*cc+sg*sg)/(2*sg),cy=v.fb+Rr;sh=new T.Shape();sh.moveTo(-w/2,0);sh.lineTo(w/2,0);sh.lineTo(w/2,h);sh.lineTo(cc,h);sh.absarc(0,cy,Rr,Math.atan2(h-cy,cc),Math.atan2(h-cy,-cc),true);sh.lineTo(-w/2,h);sh.closePath()}
+   else sh=poly([[-w/2,0],[w/2,0],[w/2,h],[w/2-e,h],[w/2-e,e],[-w/2+e,e],[-w/2+e,h],[-w/2,h]]);
+   const geo=ext(sh,L);geo.translate(0,0,-L/2);add(geo,o.ferro&&v.qf?matT:mat);
+   dim(V(w/2,0,-L/2),V(w/2,0,L/2),V(.1,0,0),fm(L));dim(V(-w/2,0,L/2),V(w/2,0,L/2),V(0,0,.1),fcm(w));dim(V(-w/2,0,L/2),V(-w/2,h,L/2),V(-.08,0,0),fcm(h));
+  }else if(v.t=='poste'){const{a,b,H}=v;tk=Math.max(.02,H*.012);add(postG(a,b,H,v.a2,v.rt),o.ferro&&v.fp?matT:mat);
+   if(o.ferro&&v.fp){const fr=(v.fd||.005)/2,a2=v.a2||a,hw=y=>a2/2+(a-a2)/2*(b/2-y)/b,Lf=H-.08;
+    for(const s of[.015+fr,b-.015-fr]){const y=b/2-s,x=hw(y)-.01-fr;for(const sx of[-1,1]){const c=new T.Mesh(new T.CylinderGeometry(fr,fr,Lf,10),ferroMat);c.position.set(sx*x,H/2,-y);c.castShadow=true;g.add(c)}}
+    const yt=-b/2+.015+fr;TG.push({p:V(hw(yt)-.01-fr,H*.62,-yt),text:'4 ferros de '+n1((v.fd||.005)*1000)+' mm'});
+    if(v.est){const yb=b/2-.015-fr,xb=hw(yb)-.01-fr,xt=hw(yt)-.01-fr,C=[V(-xb,0,-yb),V(xb,0,-yb),V(xt,0,-yt),V(-xt,0,-yt)],er=.0021,up=V(0,1,0);
+     for(let h=.06;h<=H-.06;h+=v.est)for(let i=0;i<4;i++){const p=C[i].clone(),q=C[(i+1)%4].clone();p.y=q.y=h;const d=q.clone().sub(p),l=d.length(),m=new T.Mesh(new T.CylinderGeometry(er,er,l+2*fr,8),ferroMat);m.position.copy(p).add(q).multiplyScalar(.5);m.quaternion.setFromUnitVectors(up,d.normalize());g.add(m)}
+     TG.push({p:V(xt,.06+v.est,-yt),text:'estribo a cada '+fcm(v.est)})}
+    if(v.fa){const[f0,fl]=v.fa;for(const y of[b/2-.015-fr,yt]){const c=new T.Mesh(new T.CylinderGeometry(fr,fr,fl,10),ferroMat);c.position.set(0,f0+fl/2,-y);c.castShadow=true;g.add(c)}TG.push({p:V(0,f0+fl/2,-yt),text:'2 ferros de apoio '+fcm(fl)});dim(V(-a/2,0,b/2),V(-a/2,f0,b/2),V(-.12,0,0),fcm(f0)+' da base')}}
+   if(v.a2&&!(o.ferro&&v.fp)){let pg;if(v.rt){pg=new T.ShapeGeometry(rProf(a,H),32);pg.translate(0,-H/2,0);const uv=pg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/a+.5,uv.getY(i)/a)}else{pg=new T.PlaneGeometry(a,H);const uv=pg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)*H/a)}const pm=new T.Mesh(pg,roughMat);pm.position.set(0,H/2,b/2+.0006);pm.receiveShadow=true;g.add(pm)}
+   dim(V(a/2,0,b/2),V(a/2,H,b/2),V(Math.max(.15,H*.06),0,0),'comprimento '+fm(H));
+  }else if(v.t=='curvo'){const{a,b,H}=v,ee=v.pi?(v.po-v.pi)/2:0,c=v.pi?v.pi+ee:v.c,Hs=v.pi?H-v.pi+ee:H-v.c,s2=Math.SQRT1_2,tx=c*s2,ty=Hs+c*s2;tk=Math.max(.02,H*.012);
+   if(v.a2){const e=a/2*Math.tan(Math.PI/8),mm=o.ferro&&v.fp?matT:mat;add(post(a,b,Hs+e,v.a2),mm);const gi=postG(a,b,c+e,v.a2,v.rt);gi.translate(0,-e,0);gi.rotateZ(-Math.PI/4);gi.translate(0,Hs,0);add(gi,mm)}
+   else{const geo=ext(poly([[-a/2,0],[a/2,0],[a/2,Hs+a*(.5-s2)],[tx+s2*a/2,ty-s2*a/2],[tx-s2*a/2,ty+s2*a/2],[-a/2,Hs+a*(s2-.5)]]),b);geo.translate(0,0,-b/2);add(geo)}
+   if(o.ferro&&v.fp){const fr=(v.fd||.005)/2,a2=v.a2||a,hw=y=>a2/2+(a-a2)/2*(b/2-y)/b,t8=Math.tan(Math.PI/8),up=V(0,1,0),dI=V(s2,s2,0);
+    const cyl=(p,q)=>{const d=q.clone().sub(p),l=d.length(),m=new T.Mesh(new T.CylinderGeometry(fr,fr,l,10),ferroMat);m.position.copy(p).add(q).multiplyScalar(.5);m.quaternion.setFromUnitVectors(up,d.normalize());m.castShadow=true;g.add(m)};
+    for(const sv of[.015+fr,b-.015-fr]){const y=b/2-sv,x=hw(y)-.01-fr;for(const sx of[-1,1]){const x0=sx*x,pb=V(x0,Hs-x0*t8,-y),pe=pb.clone().add(dI.clone().multiplyScalar(c-x0*t8-.04));cyl(V(x0,.04,-y),pb);cyl(pb,pe)}}
+    const yt=-b/2+.015+fr;TG.push({p:V(-(hw(yt)-.01-fr),Hs*.6,-yt),text:'4 ferros de '+n1((v.fd||.005)*1000)+' mm'})}
+   dim(V(-a/2,0,b/2),V(-a/2,Hs,b/2),V(-Math.max(.15,H*.06),0,0),'parte reta '+fm(v.pi?H-v.pi:Hs));tag(V(tx+.2,ty+.08,0),v.pi?'ponta '+fcm(v.pi)+' por dentro · '+fcm(v.po)+' por fora':'ponta '+fcm(c)+' a 45°');
+  }else if(v.t=='varal'){const{a,H,tr}=v,b=v.b||a,k=(v.a2||a)/a;tk=Math.max(.02,H*.012);const mm=o.ferro&&v.fp?matT:mat;add(post(a,b,H-a/2,v.a2),mm);
+   const bs=new T.Shape();bs.moveTo(-tr/2,H-a);bs.lineTo(tr/2,H-a);bs.lineTo(tr/2,H);bs.lineTo(-tr/2,H);bs.closePath();const bar=ext(bs,b);bar.translate(0,0,-b/2);
+   {const p=bar.attributes.position,yc=H-a/2;for(let i=0;i<p.count;i++){const z=p.getZ(i);p.setY(i,yc+(p.getY(i)-yc)*(k+(1-k)*(z+b/2)/b))}bar.computeVertexNormals()}add(bar,mm);
+   if(o.ferro&&v.fp){const fr=(v.fd||.005)/2,a2=v.a2||a,hw=y=>a2/2+(a-a2)/2*(b/2-y)/b,yc=H-a/2,up=V(0,1,0);
+    const cyl=(p,q)=>{const d=q.clone().sub(p),l=d.length(),m=new T.Mesh(new T.CylinderGeometry(fr,fr,l,10),ferroMat);m.position.copy(p).add(q).multiplyScalar(.5);m.quaternion.setFromUnitVectors(up,d.normalize());m.castShadow=true;g.add(m)};
+    for(const y of[b/2-.015-fr,-b/2+.015+fr]){const h=hw(y),x0=h-.01-fr,yb=yc-h+.015+fr,yt=yc+h-.015-fr,z=-y;
+     for(const sx of[-1,1]){cyl(V(sx*x0,.04,z),V(sx*x0,yb,z));cyl(V(sx*x0,yb,z),V(sx*(tr/2-.04),yb,z))}
+     if(v.vt)cyl(V(-v.vt/2,yt,z),V(v.vt/2,yt,z));
+     if(v.fa)cyl(V(0,v.fa[0],z),V(0,v.fa[0]+v.fa[1],z))}
+    const yf=-b/2+.015+fr;TG.push({p:V(hw(yf)-.01-fr,H*.45,-yf),text:'4 ferros dobrados'});if(v.vt)TG.push({p:V(v.vt/2-.06,yc+hw(yf)-.015,-yf),text:'2 ferros de '+fcm(v.vt)});if(v.fa)TG.push({p:V(0,v.fa[0]+v.fa[1]/2,-yf),text:'2 ferros de apoio '+fcm(v.fa[1])})}
+   if(v.fu){for(const x of[-tr/2+v.fu,0,tr/2-v.fu])for(const sz of[1,-1]){const m=new T.Mesh(new T.CircleGeometry(.006,20),holeMat);m.position.set(x,H-a/2,sz*(b/2+.001));if(sz<0)m.rotation.y=Math.PI;g.add(m)}tag(V(0,H-a-.1,b/2),'3 furos: a '+fcm(v.fu)+' das pontas e no meio')}
+   dim(V(a/2,0,b/2),V(a/2,H,b/2),V(tr/2-a/2+.15,0,0),'altura '+fm(H));dim(V(-tr/2,H,b/2),V(tr/2,H,b/2),V(0,.12,0),'cabeça '+fcm(tr));
+  }else{const{H}=v,d=(v.ch||0)/Math.SQRT2;tk=Math.max(.03,H*.012);
+   const ring=(wA,wB,h,y)=>{const P=[[-wA/2,h/2],[wA/2,h/2],[wB/2,-h/2],[-wB/2,-h/2]],o=[];for(let i=0;i<4;i++){const p=P[i];for(const q of[P[(i+3)%4],P[(i+1)%4]]){const dx=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dx,dz);o.push(V(p[0]+dx/l*d,y,p[1]+dz/l*d))}}return o};
+   const R0=ring(v.Ab,v.Bb,v.hb,0),R1=ring(v.At,v.Bt,v.ht,H),n=R0.length,pts=[];
+   for(let i=0;i<n;i++){const j=(i+1)%n;pts.push(R0[i],R0[j],R1[j],R0[i],R1[j],R1[i])}
+   for(let i=1;i<n-1;i++){pts.push(R0[0],R0[i+1],R0[i],R1[0],R1[i],R1[i+1])}
+   const geo=new T.BufferGeometry().setFromPoints(pts);geo.setAttribute('uv',new T.Float32BufferAttribute(pts.flatMap(p=>[(p.x+p.z)*3,p.y*3]),2));geo.computeVertexNormals();add(geo,matD);
+   const fs=(a,b,h)=>n1(R(a))+'/'+n1(R(b))+' × '+n1(R(h))+' cm';
+   dim(V(v.Ab/2,0,v.hb/2),V(v.At/2,H,v.ht/2),V(Math.max(.2,H*.06),0,0),'comprimento '+fm(H));tag(V(0,H+.22,0),'topo '+fs(v.At,v.Bt,v.ht));tag(V(v.Ab/2+.55,.45,0),'base '+fs(v.Ab,v.Bb,v.hb));}
+  if(o.ferro&&v.qf){const[fw,fl]=v.qf,fy=(v.t=='bloco'?v.h-v.di/2:(v.fb||v.e))/2,fr=.0025;
+   const bar=(len,ax,x,z)=>{const c=new T.Mesh(new T.CylinderGeometry(fr,fr,len,10),ferroMat);if(ax=='z')c.rotation.x=Math.PI/2;else c.rotation.z=Math.PI/2;c.position.set(x,fy,z);c.castShadow=true;g.add(c)};
+   bar(fl+2*fr,'z',-fw/2,0);bar(fl+2*fr,'z',fw/2,0);bar(fw,'x',0,-fl/2);bar(fw,'x',0,fl/2);
+   TG.push({p:V(fw/2,fy,fl/2),text:'ferro 5 mm · '+n1(R(fw))+' × '+n1(R(fl))+' cm'})}
+  const DG=new T.Group();g.add(DG);if(o.dims&&P.length){const dr=tk*.3,up=V(0,1,0);for(let i=0;i<P.length;i+=2){const p=P[i],q=P[i+1],d=q.clone().sub(p),l=d.length();if(l<1e-6)continue;const c=new T.Mesh(new T.CylinderGeometry(dr,dr,l,6),dimM);c.position.copy(p).add(q).multiplyScalar(.5);c.quaternion.setFromUnitVectors(up,d.normalize());DG.add(c)}}
+  let G=g;if(o.lie){g.rotation.x=-Math.PI/2;g.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(g);g.position.y=-bb.min.y;G=new T.Group();G.add(g)}
+  if(o.person){G.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(G),p=person();p.position.set(bb.min.x-.6,0,o.lie?(bb.min.z+bb.max.z)/2:-.2);G.add(p)}
+  return{g:G,tg:g,dg:DG,TG:o.dims?TG:[]};
+ }
+
+ function lights(sc){sc.add(new T.HemisphereLight(0xffffff,0x8d8a80,.8));const d=new T.DirectionalLight(0xffffff,.9);d.castShadow=true;d.shadow.mapSize.set(2048,2048);d.shadow.bias=-.0004;d.shadow.normalBias=.01;sc.add(d,d.target);
+  const gr=new T.Mesh(new T.PlaneGeometry(400,400),new T.ShadowMaterial({opacity:.22}));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;sc.add(gr);return d}
+ const DIR=V(.85,.42,1.3).normalize();
+ function fit(cam,piv,inner,light,zoom,dir){
+  const ry=piv.rotation.y;piv.rotation.y=0;inner.position.set(0,0,0);piv.updateMatrixWorld(true);
+  const box=new T.Box3().setFromObject(inner),c=box.getCenter(V(0,0,0)),r=box.getBoundingSphere(new T.Sphere()).radius;
+  inner.position.set(-c.x,0,-c.z);piv.rotation.y=ry;
+  const hv=cam.fov*Math.PI/360,hh=Math.atan(Math.tan(hv)*cam.aspect),d=r/Math.sin(Math.min(hv,hh))*zoom;
+  cam.position.copy(dir||DIR).multiplyScalar(d).add(V(0,c.y,0));cam.near=d/100;cam.far=d*10;cam.updateProjectionMatrix();cam.lookAt(0,c.y,0);
+  light.position.set(r*1.4,c.y+r*3,r*1.9);const s=light.shadow.camera;s.left=s.bottom=-r*1.6;s.right=s.top=r*1.6;s.near=.05;s.far=r*8+c.y*2;s.updateProjectionMatrix();
+ }
+ const dispose=g=>g.traverse(o=>{if(o.geometry)o.geometry.dispose()});
+
+ const scene=new T.Scene(),cam=new T.PerspectiveCamera(28,1,.01,100),sun=lights(scene),piv=new T.Group();scene.add(piv);piv.rotation.y=-.45;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let cur=null,spin=!reduce,showP=false,zoom=1.08,drag=false,px=0,py=0,elev=Math.atan2(.42,Math.hypot(.85,1.3)),last=performance.now();
+ const AZ=Math.atan2(.85,1.3),eDir=()=>V(Math.cos(elev)*Math.sin(AZ),Math.sin(elev),Math.cos(elev)*Math.cos(AZ));
+ const tilt=dv=>{const ne=Math.min(1.45,Math.max(.02,elev+dv));if(ne!=elev){elev=ne;if(cur)fit(cam,piv,cur.g,sun,zoom,eDir())}};
+ const setSpin=s=>{spin=s;$('#bSpin').setAttribute('aria-pressed',s)};setSpin(spin);
+ const setP=s=>{showP=s;$('#bPerson').setAttribute('aria-pressed',s)};setP(showP);
+ let showF=false;const bF=$('#bFerro');bF.addEventListener('click',()=>{showF=!showF;bF.setAttribute('aria-pressed',showF);load()});
+ let showL=false;const bL=$('#bLie');bL.addEventListener('click',()=>{showL=!showL;bL.setAttribute('aria-pressed',showL);load()});
+ let showD=true;const bD=$('#bDim');bD.addEventListener('click',()=>{showD=!showD;bD.setAttribute('aria-pressed',showD);tags.classList.toggle('nodim',!showD);if(cur)cur.dg.visible=showD});
+ let showT=false;const bT=$('#bTxt');tags.classList.add('nofe');bT.addEventListener('click',()=>{showT=!showT;bT.setAttribute('aria-pressed',showT);tags.classList.toggle('nofe',!showT)});
+ function load(){
+  if(cur){piv.remove(cur.g);dispose(cur.g)}
+  const vv=getV(),isP=F[fi].cat=='Postes';bF.hidden=!(vv.qf||vv.fp);bL.hidden=!isP;bT.hidden=!(showF&&(vv.qf||vv.fp));cur=make(vv,{dims:true,person:showP,ferro:showF&&!!(vv.qf||vv.fp),lie:showL&&isP});cur.dg.visible=showD;piv.add(cur.g);fit(cam,piv,cur.g,sun,zoom,eDir());
+  tags.innerHTML='';cur.els=cur.TG.map(t=>{const e=document.createElement('span');e.className='tag'+(t.soft?' soft':'')+(/ferro|estribo|da base/.test(t.text)?' fe':'');e.textContent=t.text;tags.appendChild(e);return e});
+ }
+ const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;ren.setSize(w,h,false);cam.aspect=w/h;if(cur)fit(cam,piv,cur.g,sun,zoom,eDir())});ro.observe(stage);
+ const tv=V(0,0,0);
+ function tick(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(spin&&!drag)piv.rotation.y+=dt*.3;
+  ren.render(scene,cam);
+  if(cur){const w=stage.clientWidth,h=stage.clientHeight;cur.TG.forEach((g,i)=>{tv.copy(g.p).applyMatrix4(cur.tg.matrixWorld).project(cam);cur.els[i].style.transform=`translate(${((tv.x+1)/2*w).toFixed(1)}px,${((1-tv.y)/2*h).toFixed(1)}px) translate(-50%,-50%)`})}
+  requestAnimationFrame(tick)}
+ cv.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;setSpin(false);try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+ cv.addEventListener('pointermove',e=>{if(drag){piv.rotation.y+=(e.clientX-px)*.01;px=e.clientX;const dy=e.clientY-py;py=e.clientY;tilt(dy*.008)}});
+ const up=()=>{drag=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ stage.addEventListener('keydown',e=>{if(e.key=='ArrowLeft'||e.key=='ArrowRight'){e.preventDefault();setSpin(false);piv.rotation.y+=e.key=='ArrowLeft'?-.2:.2}else if(e.key=='ArrowUp'||e.key=='ArrowDown'){e.preventDefault();setSpin(false);tilt(e.key=='ArrowUp'?.15:-.15)}});
+ $('#bSpin').addEventListener('click',()=>setSpin(!spin));
+ $('#bPerson').addEventListener('click',()=>{setP(!showP);load()});
+ const zm=f=>{zoom=Math.min(1.5,Math.max(.08,zoom*f));if(cur)fit(cam,piv,cur.g,sun,zoom,eDir())};
+ $('#bIn').addEventListener('click',()=>zm(.82));$('#bOut').addEventListener('click',()=>zm(1.22));
+ cv.addEventListener('wheel',e=>{e.preventDefault();setSpin(false);zm(Math.exp(Math.max(-1,Math.min(1,e.deltaY*.0015))))},{passive:false});
+ load();requestAnimationFrame(tick);
+
+ setTimeout(()=>{try{
+  const tc=document.createElement('canvas'),tr=new T.WebGLRenderer({canvas:tc,antialias:true,alpha:true,preserveDrawingBuffer:true});
+  tr.setSize(480,360,false);tr.shadowMap.enabled=true;tr.outputEncoding=T.sRGBEncoding;
+  const ts=new T.Scene(),tcam=new T.PerspectiveCamera(28,4/3,.01,100),tl=lights(ts),tp=new T.Group();ts.add(tp);
+  F.forEach((f,i)=>{const v=f.v[f.th||0],lie=f.cat=='Postes';let g=make(v,{}).g;
+   if(lie){const w=new T.Group();for(let k=0;k<3;k++){const m=make(v,{}).g;m.rotation.x=Math.PI/2;m.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(m),bw=bb.max.x-bb.min.x;m.position.set((k-1)*(bw+.06)-(bb.min.x+bb.max.x)/2,-bb.min.y,0);w.add(m)}g=w}
+   tp.rotation.y=lie?1.3:-.55;tp.add(g);fit(tcam,tp,g,tl,lie?.7:.88);tr.render(ts,tcam);document.getElementById('th'+i).src=tc.toDataURL('image/png');tp.remove(g);dispose(g)});
+  tr.dispose();if(tr.forceContextLoss)tr.forceContextLoss();
+ }catch(e){}},60);
+ return{load,setP};
+}
+}
+</script>
+</body>
+</html>
