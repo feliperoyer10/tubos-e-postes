@@ -140,12 +140,15 @@ function initGL(){
  const setSpin=s=>{spin=s;$('#bSpin').setAttribute('aria-pressed',s)};setSpin(spin);
  const setP=s=>{showP=s;$('#bPerson').setAttribute('aria-pressed',s)};setP(showP);
  let showF=false;const bF=$('#bFerro');bF.addEventListener('click',()=>{showF=!showF;bF.setAttribute('aria-pressed',showF);load()});
- let showL=false;const bL=$('#bLie');bL.addEventListener('click',()=>{showL=!showL;bL.setAttribute('aria-pressed',showL);load()});
+ /* um botão só: "Deitar" nos postes e "Em pé" nos tubos e drenos */
+ let showL=false,showU=false;const bL=$('#bLie');bL.addEventListener('click',()=>{if(getV().t=='tubo'){showU=!showU;if(showU&&elev<.55)elev=.55}else showL=!showL;load()});
  let showD=true;const bD=$('#bDim');bD.addEventListener('click',()=>{showD=!showD;bD.setAttribute('aria-pressed',showD);tags.classList.toggle('nodim',!showD);if(cur)cur.dg.visible=showD});
  let showT=false;const bT=$('#bTxt');tags.classList.add('nofe');bT.addEventListener('click',()=>{showT=!showT;bT.setAttribute('aria-pressed',showT);tags.classList.toggle('nofe',!showT)});
  function load(){
   if(cur){piv.remove(cur.g);dispose(cur.g)}
-  const vv=getV(),isP=F[fi].cat=='Postes';bF.hidden=!(vv.qf||vv.fp);bL.hidden=!isP;bT.hidden=!(showF&&(vv.qf||vv.fp));cur=make(vv,{dims:true,person:showP,ferro:showF&&!!(vv.qf||vv.fp),lie:showL&&isP});cur.dg.visible=showD;piv.add(cur.g);fit(cam,piv,cur.g,sun,zoom,eDir());
+  const vv=getV(),isP=F[fi].cat=='Postes',isT=vv.t=='tubo',rot=isP?showL:isT&&showU;bF.hidden=!(vv.qf||vv.fp);
+  bL.hidden=!(isP||isT);bL.textContent=isT?'Em pé':'Deitar';bL.setAttribute('aria-pressed',rot);
+  bT.hidden=!(showF&&(vv.qf||vv.fp));cur=make(vv,{dims:true,person:showP,ferro:showF&&!!(vv.qf||vv.fp),lie:rot});cur.dg.visible=showD;piv.add(cur.g);fit(cam,piv,cur.g,sun,zoom,eDir());
   tags.innerHTML='';cur.els=cur.TG.map(t=>{const e=document.createElement('span');e.className='vt'+(t.soft?' soft':'')+(/ferro|estribo|da base/.test(t.text)?' fe':'');e.textContent=t.text;tags.appendChild(e);return e});
  }
  const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;ren.setSize(w,h,false);cam.aspect=w/h;if(cur)fit(cam,piv,cur.g,sun,zoom,eDir())});ro.observe(stage);

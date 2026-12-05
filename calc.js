@@ -3,8 +3,8 @@
 const {F,info,fm,n1}=PECAS;
 const {$,$$,esc,clampQ,add,fill,kgf,item,toast,go}=Q;
 const fam=id=>F.find(f=>f.id===id);
-const cerca=fam('cerca'),curvo=fam('curvado'),p10=fam('p10');
-const CANTO=p10.v[0];
+const cerca=fam('cerca'),curvo=fam('curvado'),p11=fam('p11');
+const CANTO=p11.v[0]; /* poste dos cantos e portões: 11×14 */
 const POSTS=[...cerca.v.map(v=>({v,label:'Poste de cerca '+v.k})),...curvo.v.map(v=>({v,label:'Poste curvado '+v.k,curvo:1}))];
 $('#cp').innerHTML=POSTS.map((p,i)=>`<option value="${i}"${p.v===cerca.v[cerca.th||0]?' selected':''}>${esc(p.label)}</option>`).join('');
 const LINE=[];

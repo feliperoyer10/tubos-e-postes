@@ -1,5 +1,6 @@
 /* Cena 3D do topo: o pátio da fábrica com as peças de verdade (modelos de pecas.js):
-   poste de luz, cerca de postes com poste curvado, pilha de tubos de 60, tubo de 40, dreno, calhas e postes deitados. */
+   poste de luz, cerca com poste 11×14 no canto e poste curvado no fim, pilha de tubos de 60, tubo de 40, dreno,
+   calhas, postes 16×14 deitados e poste de varal. Cada peça tem uma etiqueta que abre o visor 3D. */
 {
 const cv = document.getElementById('hero3d'), tagsEl = document.getElementById('htags'), hint = document.getElementById('hint');
 const heroTx = document.querySelector('.hero-tx');
@@ -72,10 +73,10 @@ function init() {
   // poste de luz de 6 m
   put(piece(fam('luz').v[2]), 1.3, 0, -1.7, .4);
 
-  // cerca: postes de 2,20 m com arame e um poste curvado no fim
-  const A = new T.Vector3(2.6, 0, -.3), B = new T.Vector3(7.4, 0, -3.1), n = 5, dir = B.clone().sub(A), ang = -Math.atan2(dir.z, dir.x);
+  // cerca: poste 11×14 no canto, postes de 2,20 m com arame e um poste curvado no fim
+  const A = new T.Vector3(2.6, 0, -.3), B = new T.Vector3(6.5, 0, -2.5), n = 4, dir = B.clone().sub(A), ang = -Math.atan2(dir.z, dir.x);
   const fx = [];
-  for (let i = 0; i < n; i++) { const p = A.clone().lerp(B, i / n); fx.push(p); put(piece(fam('cerca').v[3]), p.x, 0, p.z, ang); }
+  for (let i = 0; i < n; i++) { const p = A.clone().lerp(B, i / n); fx.push(p); put(piece(i ? fam('cerca').v[3] : fam('p11').v[0]), p.x, 0, p.z, ang); }
   put(piece(fam('curvado').v[1]), B.x, 0, B.z, ang + Math.PI / 2);
   fx.push(B);
   [.45, .85, 1.25, 1.65].forEach(h => { for (let i = 0; i < fx.length - 1; i++) rod(fx[i].clone().setY(h), fx[i + 1].clone().setY(h), .007, wire); });
@@ -88,7 +89,7 @@ function init() {
   const t40 = fam('tubos').v[2], g40 = piece(t40), w40 = new T.Group();
   g40.rotation.x = -Math.PI / 2; g40.position.set(0, t40.L / 2, t40.di / 2 + t40.e); w40.add(g40);
   put(w40, -1.4, 0, 3.4);
-  put(piece(fam('dreno').v[0]), -.4, 0, 4.4, 1.1);
+  put(piece(fam('dreno').v[2]), 0, 0, 1.9, 1.1);
 
   // calhas com ferro em fila
   const cal = fam('calhas').v[0];
@@ -106,18 +107,25 @@ function init() {
 
   rig.position.set(-.6, 0, -.6);
 
-  // etiquetas presas às peças: tocar abre a peça no visor 3D
+  // etiquetas presas às peças: tocar abre a peça no visor 3D (nome e medidas vêm de pecas.js)
+  const faixa = id => { const a = fam(id).aj; return P.n1(a[0]) + ' a ' + P.n1(a[1]) + ' m'; };
   const TAGS = [
-    { at: new T.Vector3(1.3, 6.25, -1.7), code: '3 a 7 m', name: 'Poste de luz', id: 'luz' },
-    { at: fx[2].clone().setY(2.45), code: '1 a 3 m', name: 'Postes de cerca', id: 'cerca' },
-    { at: new T.Vector3(B.x, 2.9, B.z), code: '45°', name: 'Poste curvado', id: 'curvado' },
-    { at: new T.Vector3(-3.3, 1.55, 2.2), code: 'Ø 20 a 60', name: 'Tubos de concreto', id: 'tubos' },
-    { at: new T.Vector3(2.6, .45, 3.1), code: '0,50 m', name: 'Calhas com ferro', id: 'calhas' }
-  ];
+    { at: new T.Vector3(1.3, 4.6, -1.7), code: faixa('luz'), id: 'luz' },
+    { at: fx[2].clone().setY(2.45), code: faixa('cerca'), id: 'cerca' },
+    { at: A.clone().setY(2.75), code: faixa('p11'), id: 'p11' },
+    { at: new T.Vector3(B.x, 2.9, B.z), code: '45°', id: 'curvado' },
+    { at: new T.Vector3(-1.6, 2.75, -2.4), code: faixa('varal'), id: 'varal' },
+    { at: new T.Vector3(-3.3, 1.55, 2.2), code: 'Ø 20 a 60', id: 'tubos' },
+    { at: new T.Vector3(0, .75, 1.9), code: 'Ø 20 a 60', id: 'dreno' },
+    { at: new T.Vector3(2.6, .45, 3.1), code: '0,50 m', id: 'calhas' },
+    { at: new T.Vector3(5.2, .5, .15), code: faixa('p16'), id: 'p16' }
+  ].map(t => ({ ...t, name: fam(t.id).nome }));
   tagsEl.innerHTML = TAGS.map((t, i) => `<button type="button" class="tag" data-i="${i}" aria-label="${t.name}: ver em 3D com as medidas"><b>${t.code}</b><span>${t.name}</span></button>`).join('');
   const tagBtns = [...tagsEl.children];
   tagsEl.addEventListener('click', e => { const b = e.target.closest('.tag'); if (b && window.Q && Q.open) Q.open(TAGS[+b.dataset.i].id); });
   const v = new T.Vector3();
+  let cr = null; // área dos botões ▲ ▼, que as etiquetas não podem cobrir
+  const offCtl = (px, py, tw, th) => cr && px + tw > cr.x && py < cr.y + cr.h && py + th > cr.y ? Math.max(8, cr.x - tw - 4) : px;
   function placeTags(w, h) {
     const placed = [];
     TAGS.forEach((t, i) => {
@@ -125,7 +133,9 @@ function init() {
       const sx = (v.x + 1) / 2 * w, sy = (1 - v.y) / 2 * h, el = tagBtns[i];
       const tw = el.offsetWidth, th = el.offsetHeight;
       let px = Math.max(8, Math.min(sx + 10, w - tw - 8)), py = sy - th - 8;
+      px = offCtl(px, py, tw, th);
       for (const p of placed) if (px < p.x + p.w && px + tw > p.x && py < p.y + p.h + 4 && py + th + 4 > p.y) py = p.y + p.h + 6;
+      px = offCtl(px, py, tw, th);
       const off = v.z > 1 || sx < 8 || sx > w - 30 || py < 6 || py > h - th - 6;
       el.classList.toggle('off', off);
       if (!off) placed.push({ x: px, y: py, w: tw, h: th });
@@ -134,7 +144,7 @@ function init() {
   }
 
   // câmera: enquadra as peças no espaço livre ao lado do título
-  const tf = Math.tan(34 / 2 * Math.PI / 180), look = new T.Vector3(2, 2.9, .6), el = .2;
+  const tf = Math.tan(34 / 2 * Math.PI / 180), look = new T.Vector3(2, 2.9, .6);
   let W = 1, H = 1, dist = 20, ptr = { x: 0, y: 0 }, scrollK = 0, snap = true;
   function size() {
     W = cv.clientWidth; H = cv.clientHeight;
@@ -144,19 +154,38 @@ function init() {
     const tr = stacked ? 0 : heroTx.getBoundingClientRect().right - cv.getBoundingClientRect().left;
     const fw = Math.max(W - tr, W * .4), shift = stacked ? 0 : (tr + fw / 2 - W / 2);
     look.x = stacked ? 1.1 : 2;
-    dist = Math.max((stacked ? 7.4 : 7.9) / (2 * tf), (stacked ? 9 : 10.5) * W / (fw * 2 * tf * aspect));
+    // no celular o pátio começa mais de frente, para todas as peças (e etiquetas) caberem na largura
+    yaw0 = stacked ? .25 : -.3; amp = stacked ? .3 : .5;
+    if (!moved) yaw = yaw0;
+    dist = Math.max((stacked ? 7.4 : 7.9) / (2 * tf), (stacked ? 11 : 10.5) * W / (fw * 2 * tf * aspect));
     cam.aspect = aspect;
     if (shift) cam.setViewOffset(W, H, -shift, 0, W, H); else cam.clearViewOffset();
     cam.updateProjectionMatrix();
+    const a = ctl.getBoundingClientRect(), b = cv.getBoundingClientRect();
+    cr = { x: a.left - b.left - 6, y: a.top - b.top - 6, w: a.width + 12, h: a.height + 12 };
     snap = true;
     kick();
   }
 
-  // arrastar para girar, com inércia
-  let yaw = -.3, vel = 0, drag = false, lastX = 0, idle = 0, last = 0, raf = 0, visible = true;
+  // arrastar para os lados gira o pátio (com inércia); para cima e para baixo, sobe e desce a vista.
+  // Os botões ▲ ▼ fazem o mesmo, inclusive no celular, onde arrastar para cima e para baixo rola a página.
+  let yaw = -.3, yaw0 = -.3, amp = .5, moved = false, vel = 0, drag = false, lastX = 0, lastY = 0, idle = 0, last = 0, raf = 0, visible = true;
+  const EL0 = -.05, EL1 = 1.1;
+  let el = .2;
+  const chev = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  cv.insertAdjacentHTML('beforeend', `<div class="hctl" role="group" aria-label="Altura da vista"><button type="button" data-el="1" aria-label="Subir a vista" title="Subir a vista">${chev('M6 15l6-6 6 6')}</button><button type="button" data-el="-1" aria-label="Descer a vista" title="Descer a vista">${chev('M6 9l6 6 6-6')}</button></div>`);
+  const ctl = cv.querySelector('.hctl'), [bUp, bDn] = ctl.querySelectorAll('button');
+  function setEl(v) {
+    el = Math.max(EL0, Math.min(EL1, v));
+    bUp.setAttribute('aria-disabled', String(el >= EL1 - 1e-3));
+    bDn.setAttribute('aria-disabled', String(el <= EL0 + 1e-3));
+    kick();
+  }
+  ctl.addEventListener('click', e => { const b = e.target.closest('[data-el]'); if (!b) return; hint.classList.add('off'); setEl(el + +b.dataset.el * .18); });
+  setEl(el);
   cv.addEventListener('pointerdown', e => {
-    if (e.target.closest('.tag')) return;
-    drag = true; lastX = e.clientX; vel = 0; cv.classList.add('drag'); hint.classList.add('off');
+    if (e.target.closest('.tag, .hctl')) return;
+    drag = true; moved = true; lastX = e.clientX; lastY = e.clientY; vel = 0; cv.classList.add('drag'); hint.classList.add('off');
     try { cv.setPointerCapture(e.pointerId); } catch (_) {}
     kick();
   });
@@ -164,13 +193,17 @@ function init() {
     const r = cv.getBoundingClientRect();
     ptr = { x: (e.clientX - r.left) / r.width - .5, y: (e.clientY - r.top) / r.height - .5 };
     if (!drag) return;
-    const dx = e.clientX - lastX; lastX = e.clientX;
-    yaw += dx * .008; vel = dx * .008; idle = 0; kick();
+    const dx = e.clientX - lastX, dy = e.clientY - lastY; lastX = e.clientX; lastY = e.clientY;
+    yaw += dx * .008; vel = dx * .008; idle = 0;
+    setEl(el + dy * .005);
   });
   const end = () => { drag = false; cv.classList.remove('drag'); idle = 0; };
   cv.addEventListener('pointerup', end);
   cv.addEventListener('pointercancel', end);
-  cv.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { yaw += e.key === 'ArrowLeft' ? -.15 : .15; kick(); } });
+  cv.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { moved = true; yaw += e.key === 'ArrowLeft' ? -.15 : .15; kick(); }
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); setEl(el + (e.key === 'ArrowUp' ? .12 : -.12)); }
+  });
   cv.tabIndex = 0;
 
   function frame(now) {
@@ -179,7 +212,7 @@ function init() {
     const still = calm.matches;
     if (!drag) {
       yaw += vel; vel *= .93; idle += dt;
-      if (!still && idle > 2.5) yaw += (-.3 + Math.sin(now / 1000 * .16) * .5 - yaw) * .012;
+      if (!still && idle > 2.5) yaw += (yaw0 + Math.sin(now / 1000 * .16) * amp - yaw) * .012;
     }
     rig.rotation.y = yaw;
     const px = still ? 0 : ptr.x, py = still ? 0 : ptr.y;

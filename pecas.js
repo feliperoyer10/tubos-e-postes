@@ -13,11 +13,14 @@ const secP=v=>v.a2?n1(R(v.a))+'/'+n1(R(v.a2))+' × '+n1(R(v.b))+' cm':sec(v.a,v.
 const RHO=2400;
 const luzN=v=>v.t=='luz'&&v.Lf&&v.H<v.Lf?{...v,At:v.Ab+(v.At-v.Ab)*v.H/v.Lf,Bt:v.Bb+(v.Bt-v.Bb)*v.H/v.Lf,ht:v.hb+(v.ht-v.hb)*v.H/v.Lf}:v;
 
-const tubo=(n,k,di,e,x)=>Object.assign({n,k,t:'tubo',di,e,L:1},x||{});
+/* Medidas de cada diâmetro: [diâmetro, Ø interno, parede, encaixe macho e fêmea].
+   Tubos, drenos e calhas meia-cana saem destas mesmas medidas (a calha é a metade do tubo). */
+const DIAM=[[20,.20,.032,{m:.02,f:.024,me:.014,fe:.013}],[30,.30,.032,{m:.02,f:.02,me:.014,fe:.015}],[40,.40,.044,{m:.0185,f:.021,me:.019,fe:.019}],[60,.60,.062,{m:.033,f:.027,me:.030,fe:.021}]];
+const tubo=(nome,t,x)=>DIAM.map(([d,di,e,enc])=>({n:nome+' de '+d,k:'Ø '+d,t,di,e,L:1,...enc,...x}));
 const F=[
- {id:'tubos',nome:'Tubos de concreto',cat:'Tubos',uso:'Para bueiros, travessias de estradas e acessos, saída de água da chuva e redes pluviais.',v:[tubo('Tubo de 20','Ø 20',.20,.032,{m:.02,f:.024,me:.014,fe:.013}),tubo('Tubo de 30','Ø 30',.30,.032,{m:.02,f:.02,me:.014,fe:.015}),tubo('Tubo de 40','Ø 40',.40,.044,{m:.0185,f:.021,me:.019,fe:.019}),tubo('Tubo de 60','Ø 60',.60,.062,{m:.033,f:.027,me:.030,fe:.021})]},
- {id:'dreno',nome:'Dreno de 20',cat:'Tubos',uso:'Tubo com furos para tirar a água do solo: valas de drenagem, lavouras, pátios e muros de arrimo.',v:[tubo('Dreno de 20','Ø 20',.20,.032,{furos:1,m:.02,f:.024,me:.014,fe:.013})]},
- {id:'meiacana',nome:'Calha de 20',cat:'Calhas',uso:'Calha meia-cana para conduzir água em valetas, beiras de estrada e pátios.',v:[{n:'Calha de 20',k:'Ø 20',t:'meia',di:.20,e:.032,L:1,m:.02,f:.024,me:.014,fe:.013}]},
+ {id:'tubos',nome:'Tubos de concreto',cat:'Tubos',uso:'Para bueiros, travessias de estradas e acessos, saída de água da chuva e redes pluviais.',v:tubo('Tubo','tubo')},
+ {id:'dreno',nome:'Tubos de dreno',cat:'Tubos',uso:'Tubos com furos para tirar a água do solo: valas de drenagem, lavouras, pátios e muros de arrimo.',v:tubo('Dreno','tubo',{furos:1})},
+ {id:'meiacana',nome:'Calhas meia-cana',cat:'Calhas',uso:'Calha meia-cana para conduzir água em valetas, beiras de estrada e pátios.',v:tubo('Calha','meia')},
  {id:'calhas',nome:'Calhas com ferro',cat:'Calhas',uso:'Canaleta armada em peças de 0,50 m, para escoar água em pátios, garagens e calçadas.',v:[{n:'Calha de 20 de meio metro com ferro',k:'De 20',t:'bloco',di:.20,w:.275,h:.135,L:.5,qf:[.21,.40]},{n:'Calha rasa 0,50m com ferro',k:'Rasa',t:'canal',w:.277,h:.07,e:.058,fb:.041,L:.5,qf:[.21,.40]}]},
  {id:'cerca',nome:'Postes de cerca',cat:'Postes',th:2,aj:[1,3],pre:'Poste ',uso:'Para cercas, parreirais e divisas de terreno. Comprimento sob medida, até 3 m.',v:[1.6,1.8,2,2.2,2.4,2.6,3].map(H=>({n:'Poste '+nm(H),k:fm(H),t:'poste',a:.118,a2:.095,b:.088,H,fp:1,fa:[.25,.30],rt:1}))},
  {id:'p10',nome:'Poste 10×10',cat:'Postes',aj:[1,3],pre:'Poste 10x10x',uso:'Poste mais robusto para mourões, cantos de cerca e portões.',v:[{n:'Poste 10x10x2,50m',k:'2,50 m',t:'poste',a:.108,a2:.10,b:.096,H:2.5}]},
