@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Política de privacidade · Concretos Royer</title>
+<meta name="description" content="Como o site da Concretos Royer trata os seus dados: o que fica no seu aparelho, o que vai pelo WhatsApp e como apagar.">
+<link rel="canonical" href="https://feliperoyer10.github.io/tubos-e-postes/privacidade.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Big+Shoulders+Stencil+Display:wght@800&display=swap">
+<link rel="stylesheet" href="site.css">
+<style>
+.doc{max-width:68ch}
+.doc .kick{font-family:var(--st);font-weight:800;font-size:19px;letter-spacing:.08em;text-transform:uppercase;color:var(--y-ink);margin-bottom:12px}
+.doc h1{font-size:clamp(36px,5vw,52px)}
+.doc .upd{margin-top:14px;color:var(--mut);font-size:15px}
+.doc h2{font-size:clamp(23px,2.6vw,28px);margin:40px 0 12px}
+.doc p,.doc li{font-size:17px}
+.doc p+p{margin-top:12px}
+.doc ul{margin:12px 0 0;padding-left:1.2em;display:grid;gap:8px}
+.wipe{margin-top:20px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:20px;border-radius:var(--r);background:var(--con)}
+.wipe output{font-size:15px;color:var(--mut)}
+.wipe output.ok{color:var(--ok);font-weight:700}
+.foot{padding-block:24px 28px}
+.foot .legal{margin-top:0;border-top:0;padding-top:0}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="Concretos Royer, voltar ao site">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#2a2e33"/><circle cx="20" cy="21.5" r="12.5" fill="#d4d0c7"/><circle cx="20" cy="21.5" r="7.4" fill="#2a2e33"/><rect x="18.1" y="5.5" width="3.8" height="7.6" rx="1" fill="#ffc61a"/></svg>
+      <span>Concretos Royer<small>Tubos, calhas e postes · São Vendelino – RS</small></span>
+    </a>
+    <a class="btn btn-y btn-sm" href="index.html#orcamento">Voltar ao orçamento</a>
+  </div>
+</header>
+
+<main class="band">
+  <article class="wrap doc">
+    <p class="kick">LGPD · Lei 13.709/2018</p>
+    <h1>Política de privacidade</h1>
+    <p class="upd">Atualizada em 6 de dezembro de 2026.</p>
+
+    <h2>Quem cuida dos seus dados</h2>
+    <p>Concretos Royer Ltda., fábrica de tubos, drenos, calhas e postes de concreto em São Vendelino – RS. Para qualquer pedido sobre os seus dados, fale com a gente pelo WhatsApp <a class="nowrap" href="https://wa.me/5551997523725">(51) 99752-3725</a>.</p>
+
+    <h2>O que o site guarda</h2>
+    <p>O site não tem cadastro, login, anúncios, cookies nem ferramentas de estatística.</p>
+    <p>A sua lista de orçamento e o que você digita no formulário (nome, WhatsApp, cidade, retirada ou entrega e observações) ficam guardados só no seu navegador, neste aparelho, para você não perder a lista quando voltar ao site. O site não envia esses dados para a fábrica nem para servidor nenhum.</p>
+
+    <h2>Quando a fábrica recebe os seus dados</h2>
+    <p>Só quando você toca em <b>Enviar pelo WhatsApp</b>, ou copia o pedido e manda por conta própria. A mensagem abre pronta no seu WhatsApp e é você quem decide se envia.</p>
+    <p>Com a mensagem recebida, usamos o seu nome, telefone e cidade apenas para responder ao orçamento, combinar a retirada ou a entrega e falar com você sobre o pedido. Não usamos esses dados para propaganda e não os repassamos a outras empresas.</p>
+
+    <h2>Serviços de terceiros que o site usa</h2>
+    <p>Para funcionar, o site carrega arquivos de outros serviços. Eles recebem os dados técnicos de qualquer acesso, como o endereço IP e o tipo de navegador:</p>
+    <ul>
+      <li><b>GitHub Pages</b>, onde o site está hospedado.</li>
+      <li><b>Google Fonts</b>, que entrega as fontes do texto.</li>
+      <li><b>cdnjs (Cloudflare)</b>, que entrega a biblioteca que desenha as peças em 3D.</li>
+      <li><b>WhatsApp</b>, quando você abre uma conversa com a fábrica. Lá vale a política de privacidade do próprio WhatsApp.</li>
+    </ul>
+
+    <h2>Os seus direitos</h2>
+    <p>Pela LGPD, você pode pedir para saber quais dados seus a fábrica tem, corrigir o que estiver errado ou pedir que sejam apagados. Basta pedir pelo WhatsApp.</p>
+    <p>Os dados guardados neste aparelho você mesmo pode apagar agora:</p>
+    <div class="wipe">
+      <button class="btn btn-g" type="button" id="wipe">Apagar meus dados deste aparelho</button>
+      <output id="wout" aria-live="polite">Apaga a lista de orçamento e os dados do formulário.</output>
+    </div>
+
+    <h2>Mudanças nesta política</h2>
+    <p>Se o site mudar a forma de tratar os seus dados, esta página será atualizada, com a nova data no topo.</p>
+  </article>
+</main>
+
+<footer class="band foot">
+  <div class="legal"><span>© 2026 Concretos Royer Ltda.</span><a href="index.html">Voltar ao site</a></div>
+</footer>
+
+<script>
+{
+  const b = document.getElementById('wipe'), o = document.getElementById('wout');
+  b.addEventListener('click', () => {
+    try {
+      localStorage.removeItem('royer-lista');
+      localStorage.removeItem('royer-cliente');
+      o.textContent = 'Pronto: a lista e os dados do formulário foram apagados deste aparelho.';
+      o.className = 'ok';
+    } catch (e) {
+      o.textContent = 'O navegador não deixou o site acessar os dados. Limpe os dados do site nas configurações do navegador.';
+      o.className = '';
+    }
+  });
+}
+</script>
+</body>
+</html>

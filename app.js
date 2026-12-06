@@ -3,7 +3,7 @@
 {
 const CONFIG = {
   marca: 'Concretos Royer',
-  whats: '51997523725',  // WhatsApp com DDD, só números. Para trocar o número, mude só esta linha.
+  whats: '51997523725',  // WhatsApp com DDD, só números. Para trocar o número, mude esta linha e o contato em privacidade.html.
   email: ''              // opcional: preencha (ex.: 'contato@suaempresa.com.br') para mostrar o e-mail no site
 };
 window.CONFIG = CONFIG;
@@ -146,6 +146,24 @@ $('#fwa').href = hello;
 $('#fab').href = hello;
 ['#mail', '#fmail'].forEach(s => { $(s).textContent = CONFIG.email; });
 $('#mailw').hidden = $('#fmail').hidden = !CONFIG.email;
+
+/* ---------- ficha da empresa para o Google (dados estruturados de negócio local) ---------- */
+const SITE = 'https://feliperoyer10.github.io/tubos-e-postes/';
+const ld = document.createElement('script');
+ld.type = 'application/ld+json';
+ld.textContent = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: CONFIG.marca,
+  description: 'Fábrica de tubos, drenos, calhas e postes de concreto em São Vendelino – RS.',
+  url: SITE,
+  image: SITE + 'og.png',
+  logo: SITE + 'apple-touch-icon.png',
+  telephone: '+' + WA,
+  ...(CONFIG.email ? { email: CONFIG.email } : {}),
+  address: { '@type': 'PostalAddress', addressLocality: 'São Vendelino', addressRegion: 'RS', addressCountry: 'BR' }
+});
+document.head.appendChild(ld);
 const nav = $('#nav'), mb = $('#menu');
 const setMenu = o => { nav.classList.toggle('open', o); mb.setAttribute('aria-expanded', String(o)); mb.setAttribute('aria-label', o ? 'Fechar menu' : 'Abrir menu'); };
 mb.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
