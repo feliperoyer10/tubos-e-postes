@@ -4,7 +4,8 @@
 const CONFIG = {
   marca: 'Concretos Royer',
   whats: '51997523725',  // WhatsApp com DDD, só números. Para trocar o número, mude esta linha e o contato em privacidade.html.
-  email: ''              // opcional: preencha (ex.: 'contato@suaempresa.com.br') para mostrar o e-mail no site
+  email: '',             // opcional: preencha (ex.: 'contato@suaempresa.com.br') para mostrar o e-mail no site
+  local: [-29.368368, -51.371613]  // latitude e longitude da fábrica, para o botão "Como chegar" (Google Maps)
 };
 window.CONFIG = CONFIG;
 const DIG = CONFIG.whats.replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
@@ -97,14 +98,14 @@ function msg() {
     L.push('');
   }
   if (val('nome')) L.push(`Nome: ${val('nome')}`);
-  if (val('tel')) L.push(`WhatsApp: ${val('tel')}`);
+  if (val('tel')) L.push(`Outro telefone: ${val('tel')}`);
   if (val('cid')) L.push(`Cidade: ${val('cid')}`);
   L.push(`Retirada ou entrega: ${val('ent')}`);
   if (val('obs')) L.push(`Obs.: ${val('obs')}`);
   return L.join('\n');
 }
 function updateMsg() { $('#wa').href = `https://wa.me/${WA}?text=${encodeURIComponent(msg())}`; }
-const RULES = [['nome', v => v.length >= 2, 'Escreva seu nome.'], ['tel', v => v.replace(/\D/g, '').length >= 10, 'Informe um WhatsApp com DDD.'], ['cid', v => v.length >= 2, 'Diga a sua cidade.']];
+const RULES = [['nome', v => v.length >= 2, 'Escreva seu nome.'], ['tel', v => !v || v.replace(/\D/g, '').length >= 10, 'Informe o número com DDD ou deixe em branco.'], ['cid', v => v.length >= 2, 'Diga a sua cidade.']];
 function mark(id, ok, m) {
   const inp = $('#' + id), f = inp.closest('.f');
   f.classList.toggle('bad', !ok); $('.msg', f).textContent = ok ? '' : m; inp.setAttribute('aria-invalid', String(!ok));
@@ -146,6 +147,9 @@ $('#fwa').href = hello;
 $('#fab').href = hello;
 ['#mail', '#fmail'].forEach(s => { $(s).textContent = CONFIG.email; });
 $('#mailw').hidden = $('#fmail').hidden = !CONFIG.email;
+const LL = CONFIG.local.join(',');
+const ROTA = `https://www.google.com/maps/dir/?api=1&destination=${LL}`;
+$$('[data-mapa]').forEach(a => { a.href = ROTA; });
 
 /* ---------- ficha da empresa para o Google (dados estruturados de negócio local) ---------- */
 const SITE = 'https://feliperoyer10.github.io/tubos-e-postes/';
@@ -161,7 +165,9 @@ ld.textContent = JSON.stringify({
   logo: SITE + 'apple-touch-icon.png',
   telephone: '+' + WA,
   ...(CONFIG.email ? { email: CONFIG.email } : {}),
-  address: { '@type': 'PostalAddress', addressLocality: 'São Vendelino', addressRegion: 'RS', addressCountry: 'BR' }
+  address: { '@type': 'PostalAddress', addressLocality: 'São Vendelino', addressRegion: 'RS', addressCountry: 'BR' },
+  geo: { '@type': 'GeoCoordinates', latitude: CONFIG.local[0], longitude: CONFIG.local[1] },
+  hasMap: `https://www.google.com/maps/search/?api=1&query=${LL}`
 });
 document.head.appendChild(ld);
 const nav = $('#nav'), mb = $('#menu');

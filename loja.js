@@ -26,7 +26,7 @@ function card(f,i){
   ?`<label class="f"><span>Medida</span><select data-v>${f.v.map((y,j)=>`<option value="${j}"${j==d?' selected':''}>${esc(y.k)}</option>`).join('')}</select></label>`
   :`<p class="one">${esc(v.k)}${f.aj?' · outros comprimentos no visor 3D':''}</p>`;
  return`<article class="card" data-f="${i}" data-cat="${f.cat}">
-  <button class="th" type="button" data-open="${f.id}" aria-label="Ver ${esc(f.nome)} em 3D"><img data-th="${i}" alt=""><span class="code">${esc(codeOf(f))}</span><span class="v3d">${CUBE}Ver em 3D</span></button>
+  <button class="th ok" type="button" data-open="${f.id}" aria-label="Ver ${esc(f.nome)} em 3D"><img src="thumbs/${f.id}.webp" width="800" height="600" alt="" loading="lazy" decoding="async"><span class="code">${esc(codeOf(f))}</span><span class="v3d">${CUBE}Ver em 3D</span></button>
   <div class="bd"><div><p class="cat">${f.cat}</p><h3>${esc(f.nome)}</h3></div>
    <p class="use">${esc(f.uso)}</p>${pick}
    <p class="sum">${esc(x.sum)} · ${x.kg}</p>
@@ -34,6 +34,9 @@ function card(f,i){
   </div></article>`;
 }
 $('#grid').innerHTML=F.map(card).join('');
+/* as fotos dos cartões ficam em thumbs/<id>.webp, renderizadas a partir dos mesmos modelos 3D;
+   ao criar ou mudar o modelo de uma peça, gere a foto dela de novo. Sem a foto, fica só o fundo do cartão. */
+$('#grid').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
 let catF='';
 function filt(c,focus){
  catF=c;
@@ -70,6 +73,13 @@ const rowGo=e=>{
  if(e.target.closest('.plus')){add(item(F[f].v[v],1));return}
  select(f,v);goV();
 };
+{/* no celular a tabela começa recolhida (6 linhas); o botão só aparece em telas estreitas */
+ const tbl=$('#tb').closest('table'),n=$$('#tb tr').length,more=`Ver todas as ${n} medidas`;
+ tbl.classList.add('short');
+ tbl.closest('.scroll').insertAdjacentHTML('afterend',`<button class="btn btn-o more" type="button" aria-expanded="false" aria-controls="tb">${more}</button>`);
+ const b=$('#medidas .more');
+ b.addEventListener('click',()=>{const open=tbl.classList.toggle('short')===false;b.setAttribute('aria-expanded',open);b.textContent=open?'Mostrar menos':more;if(!open)go('medidas')});
+}
 $('#tb').addEventListener('click',rowGo);
 $('#tb').addEventListener('keydown',e=>{if(e.target.closest('.plus'))return;if(e.key=='Enter'||e.key==' '){e.preventDefault();rowGo(e)}});
 
@@ -169,16 +179,6 @@ function initGL(){
  $('#bIn').addEventListener('click',()=>zm(.82));$('#bOut').addEventListener('click',()=>zm(1.22));
  cv.addEventListener('wheel',e=>{if(!e.ctrlKey&&document.activeElement!==stage)return;e.preventDefault();setSpin(false);zm(Math.exp(Math.max(-1,Math.min(1,e.deltaY*.0015))))},{passive:false});
  load();kick();
-
- setTimeout(()=>{try{
-  const tc=document.createElement('canvas'),tr=new T.WebGLRenderer({canvas:tc,antialias:true,alpha:true,preserveDrawingBuffer:true});
-  tr.setSize(480,360,false);tr.shadowMap.enabled=true;tr.outputEncoding=T.sRGBEncoding;
-  const ts=new T.Scene(),tcam=new T.PerspectiveCamera(28,4/3,.01,100),tl=lights(ts),tp=new T.Group();ts.add(tp);
-  F.forEach((f,i)=>{const v=f.v[f.th||0],lie=f.cat=='Postes';let g=make(v,{}).g;
-   if(lie){const w=new T.Group();for(let k=0;k<3;k++){const m=make(v,{}).g;m.rotation.x=Math.PI/2;m.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(m),bw=bb.max.x-bb.min.x;m.position.set((k-1)*(bw+.06)-(bb.min.x+bb.max.x)/2,-bb.min.y,0);w.add(m)}g=w}
-   tp.rotation.y=lie?1.3:-.55;tp.add(g);fit(tcam,tp,g,tl,lie?.7:.88);tr.render(ts,tcam);{const u=tc.toDataURL('image/png');$$('img[data-th="'+i+'"]').forEach(im=>{im.src=u;im.parentNode.classList.add('ok')})}tp.remove(g);dispose(g)});
-  tr.dispose();if(tr.forceContextLoss)tr.forceContextLoss();
- }catch(e){}},60);
  return{load,setP};
 }
 panel();
