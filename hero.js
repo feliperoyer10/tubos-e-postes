@@ -1,6 +1,7 @@
 /* Cena 3D do topo: o pátio da fábrica com as peças de verdade (modelos de pecas.js):
    poste de luz, cerca com poste 11×14 no canto e poste curvado no fim, pilha de tubos de 60, tubo de 40, dreno,
-   calhas, postes 16×14 deitados e poste de varal. Cada peça tem uma etiqueta que abre o visor 3D. */
+   calhas com ferro, calha meia-cana, postes 16×14 deitados, poste de varal e poste 10×10 em pé.
+   Cada peça tem uma etiqueta que abre o visor 3D. */
 {
 const cv = document.getElementById('hero3d'), tagsEl = document.getElementById('htags'), hint = document.getElementById('hint');
 const heroTx = document.querySelector('.hero-tx');
@@ -105,6 +106,12 @@ function init() {
   // poste de varal
   put(piece(fam('varal').v[0]), -1.6, 0, -2.4, .3);
 
+  // poste 10×10 em pé, de mourão
+  put(piece(fam('p10').v[0]), -3.6, 0, -.5, .2);
+
+  // calha meia-cana de 40 no chão, na frente do tubo em pé
+  put(piece(fam('meiacana').v[2]), -2.4, 0, 5.1, 1.8);
+
   rig.position.set(-.6, 0, -.6);
 
   // etiquetas presas às peças: tocar abre a peça no visor 3D (nome e medidas vêm de pecas.js)
@@ -118,7 +125,9 @@ function init() {
     { at: new T.Vector3(-3.3, 1.55, 2.2), code: 'Ø 20 a 60', id: 'tubos' },
     { at: new T.Vector3(0, .75, 1.9), code: 'Ø 20 a 60', id: 'dreno' },
     { at: new T.Vector3(2.6, .45, 3.1), code: '0,50 m', id: 'calhas' },
-    { at: new T.Vector3(5.2, .5, .15), code: faixa('p16'), id: 'p16' }
+    { at: new T.Vector3(5.2, .5, .15), code: faixa('p16'), id: 'p16' },
+    { at: new T.Vector3(-3.6, 2.75, -.5), code: faixa('p10'), id: 'p10' },
+    { at: new T.Vector3(-2.4, .45, 5.1), code: 'Ø 20 a 60', id: 'meiacana' }
   ].map(t => ({ ...t, name: fam(t.id).nome }));
   tagsEl.innerHTML = TAGS.map((t, i) => `<button type="button" class="tag" data-i="${i}" aria-label="${t.name}: ver em 3D com as medidas"><b>${t.code}</b><span>${t.name}</span></button>`).join('');
   const tagBtns = [...tagsEl.children];
