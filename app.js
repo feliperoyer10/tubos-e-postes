@@ -5,7 +5,9 @@ const CONFIG = {
   marca: 'Concretos Royer',
   whats: '51997523725',  // WhatsApp com DDD, só números. Para trocar o número, mude esta linha e o contato em privacidade.html.
   email: '',             // opcional: preencha (ex.: 'contato@suaempresa.com.br') para mostrar o e-mail no site
-  local: [-29.368368, -51.371613]  // latitude e longitude da fábrica, para o botão "Como chegar" (Google Maps)
+  local: [-29.368368, -51.371613],   // latitude e longitude do galpão da fábrica (mapa e Google)
+  entrada: [-29.367925, -51.372094]  // ponto de chegada do botão "Como chegar": fim do acesso pela Rua 1º de Junho.
+                                     // O Google não conhece o caminho até o galpão; com o galpão como destino, ele manda pelo terreno vizinho.
 };
 window.CONFIG = CONFIG;
 const DIG = CONFIG.whats.replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
@@ -148,7 +150,7 @@ $('#fab').href = hello;
 ['#mail', '#fmail'].forEach(s => { $(s).textContent = CONFIG.email; });
 $('#mailw').hidden = $('#fmail').hidden = !CONFIG.email;
 const LL = CONFIG.local.join(',');
-const ROTA = `https://www.google.com/maps/dir/?api=1&destination=${LL}`;
+const ROTA = `https://www.google.com/maps/dir/?api=1&destination=${CONFIG.entrada.join(',')}&travelmode=driving`;
 $$('[data-mapa]').forEach(a => { a.href = ROTA; });
 
 /* ---------- ficha da empresa para o Google (dados estruturados de negócio local) ---------- */
