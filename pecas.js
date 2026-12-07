@@ -55,8 +55,8 @@ function info(v){v=luzN(v);
 
 function secSVG(v){
  if(v.t!='poste'&&v.t!='curvo'&&v.t!='varal')return'';
- const a=v.a,a2=v.a2||a,b=v.b||a,tz=!!v.a2,s=Math.min(120/a,100/b),cx=130,y0=46,y1=y0+b*s,hA=a*s/2,hB=a2*s/2,Y='#e8b800';
- const lab=(x,y,t,r)=>{const w=t.length*7+12;return`<g${r?` transform="rotate(-90 ${x} ${y})"`:''}><rect x="${x-w/2}" y="${y-9}" width="${w}" height="18" rx="3" fill="#ffe600"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#111">${t}</text></g>`};
+ const a=v.a,a2=v.a2||a,b=v.b||a,tz=!!v.a2,s=Math.min(120/a,100/b),cx=130,y0=46,y1=y0+b*s,hA=a*s/2,hB=a2*s/2,Y='#d8392f';
+ const lab=(x,y,t,r)=>{const w=t.length*7+12;return`<g${r?` transform="rotate(-90 ${x} ${y})"`:''}><rect x="${x-w/2}" y="${y-9}" width="${w}" height="18" rx="3" fill="#d8392f"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${t}</text></g>`};
  const L=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${Y}" stroke-width="2.5"/>`;
  const hd=(x1,x2,y,ty,t)=>L(x1,y,x2,y)+L(x1,y-6,x1,y+6)+L(x2,y-6,x2,y+6)+lab((x1+x2)/2,ty,t);
  let o=`<polygon points="${cx-hA},${y0} ${cx+hA},${y0} ${cx+hB},${y1} ${cx-hB},${y1}" fill="var(--conc)" stroke="var(--ink)" stroke-width="1.5"/>`;

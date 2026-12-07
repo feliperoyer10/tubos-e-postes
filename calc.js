@@ -27,7 +27,7 @@ function linhaCalc(){
 }
 
 /* desenho: vista de lado, comprimento comprimido e alturas em escala com uma pessoa de 1,70 m */
-const cota=(x1,x2,y,t)=>{const w=t.length*7.4+14,m=(x1+x2)/2;return`<g><line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#c79a00" stroke-width="2"/><line x1="${x1}" y1="${y-6}" x2="${x1}" y2="${y+6}" stroke="#c79a00" stroke-width="2"/><line x1="${x2}" y1="${y-6}" x2="${x2}" y2="${y+6}" stroke="#c79a00" stroke-width="2"/><rect x="${m-w/2}" y="${y-11}" width="${w}" height="22" rx="5" fill="#ffc61a"/><text x="${m}" y="${y+4.5}" text-anchor="middle" style="fill:#16181b;stroke:none;font-weight:700">${t}</text></g>`};
+const cota=(x1,x2,y,t)=>{const w=t.length*7.4+14,m=(x1+x2)/2;return`<g><line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#c0281f" stroke-width="2"/><line x1="${x1}" y1="${y-6}" x2="${x1}" y2="${y+6}" stroke="#c0281f" stroke-width="2"/><line x1="${x2}" y1="${y-6}" x2="${x2}" y2="${y+6}" stroke="#c0281f" stroke-width="2"/><rect x="${m-w/2}" y="${y-11}" width="${w}" height="22" rx="5" fill="#d8392f"/><text x="${m}" y="${y+4.5}" text-anchor="middle" style="fill:#fff;stroke:none;font-weight:700">${t}</text></g>`};
 const man=(x,G,s)=>{const u=s*.17;return`<g fill="currentColor" opacity=".45"><circle cx="${x}" cy="${G-u*9.3}" r="${u*.7}"/><rect x="${x-u*1.1}" y="${G-u*8.4}" width="${u*2.2}" height="${u*3.7}" rx="${u*.6}"/><rect x="${x-u}" y="${G-u*5}" width="${u*.85}" height="${u*5}" rx="${u*.3}"/><rect x="${x+u*.15}" y="${G-u*5}" width="${u*.85}" height="${u*5}" rx="${u*.3}"/></g><text x="${x}" y="${G-s*1.7-10}" text-anchor="middle">1,70 m</text>`};
 function slots(n,max){ /* posições desenhadas: todas, ou as primeiras e as últimas com uma quebra no meio */
  if(n<=max)return{idx:[...Array(n).keys()],gap:-1,k:n};
@@ -53,7 +53,7 @@ function draw(){
    const c=cset.has(pi),h=(c?CANTO.H:hp)*s,w=c?pw*1.35:pw;
    o+=`<rect x="${x-w/2}" y="${G-h}" width="${w}" height="${h+2}" rx="${Math.min(w/2,4)}" fill="${c?'#8d877c':'#cfc9bd'}" stroke="#6f6a61" stroke-width="1"/>`;
    if(r.p.curvo&&!c)o+=`<path d="M${x} ${G-h*.82}l${h*.12} ${-h*.12}" stroke="#cfc9bd" stroke-width="${w}" stroke-linecap="round"/>`;
-   if(c)o+=`<rect x="${x-w/2}" y="${G-h-6}" width="${w}" height="6" rx="2" fill="#ffc61a"/>`;
+   if(c)o+=`<rect x="${x-w/2}" y="${G-h-6}" width="${w}" height="6" rx="2" fill="#d8392f"/>`;
   });
   if(xs.length>1)o+=cota(xs[0][1],xs[1][1],G-hpx-30,n1(r.s)+' m');
   o+=cota(xs[0][1],xs[xs.length-1][1],G+30,int(r.L)+' m');
