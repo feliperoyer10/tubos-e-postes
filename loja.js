@@ -22,8 +22,9 @@ const QTY=n=>`<div class="qty"><button type="button" data-d="-1" aria-label="Men
 /* ---------- catálogo ---------- */
 function card(f,i){
  const d=f.th||0,v=f.v[d],x=info(v);
+ /* peças com comprimento sob medida (f.aj) avisam que o visor 3D tem outros comprimentos */
  const pick=f.v.length>1
-  ?`<label class="f"><span>Medida</span><select data-v>${f.v.map((y,j)=>`<option value="${j}"${j==d?' selected':''}>${esc(y.k)}</option>`).join('')}</select></label>`
+  ?`<label class="f"><span>Medida</span><select data-v>${f.v.map((y,j)=>`<option value="${j}"${j==d?' selected':''}>${esc(y.k)}</option>`).join('')}</select></label>${f.aj?`<button class="aj" type="button" data-open="${f.id}">Outros comprimentos no visor 3D</button>`:''}`
   :`<p class="one">${esc(v.k)}${f.aj?' · outros comprimentos no visor 3D':''}</p>`;
  return`<article class="card" data-f="${i}" data-cat="${f.cat}">
   <button class="th ok" type="button" data-open="${f.id}" aria-label="Ver ${esc(f.nome)} em 3D"><img src="thumbs/${f.id}.webp" width="800" height="600" alt="" loading="lazy" decoding="async"><span class="code">${esc(codeOf(f))}</span><span class="v3d">${CUBE}Ver em 3D</span></button>
