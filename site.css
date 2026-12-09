@@ -468,8 +468,10 @@ html{scroll-behavior:auto}
 .kick{font-size:16px}
 }
 
-/* tabela: no celular mostra as primeiras linhas e o resto num botão */
-.more{display:none}
+/* tabela: mostra só as 5 primeiras linhas e o resto num botão */
+.all.short tbody tr:nth-child(n+6){display:none}
+.all.short tbody tr:nth-child(5),.all.short tbody tr:nth-child(5) td{border-bottom:0}
+.more{display:flex;width:fit-content;margin:16px auto 0}
 .mapa{display:inline-flex;align-items:center;gap:6px;font-weight:700}
 .mapa svg{width:18px;height:18px;flex:none}
 
@@ -492,8 +494,7 @@ html{scroll-behavior:auto}
 .card .v3d{right:5px;bottom:5px;padding:5px;gap:0;font-size:0}
 .card .v3d svg{width:15px;height:15px}
 .stack td:nth-child(2){display:none}
-.all.short tbody tr:nth-child(n+7){display:none}
-.more{display:flex;width:100%;margin-top:12px}
+.more{width:100%;margin-top:12px}
 }
 /* telas estreitas: botões de subir e descer a vista do 3D no alto, longe do botão do WhatsApp e das etiquetas */
 @media(max-width:1100px){

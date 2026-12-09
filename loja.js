@@ -74,7 +74,7 @@ const rowGo=e=>{
  if(e.target.closest('.plus')){add(item(F[f].v[v],1));return}
  select(f,v);goV();
 };
-{/* no celular a tabela começa recolhida (6 linhas); o botão só aparece em telas estreitas */
+{/* a tabela começa recolhida (5 linhas) e o botão abre o resto */
  const tbl=$('#tb').closest('table'),n=$$('#tb tr').length,more=`Ver todas as ${n} medidas`;
  tbl.classList.add('short');
  tbl.closest('.scroll').insertAdjacentHTML('afterend',`<button class="btn btn-o more" type="button" aria-expanded="false" aria-controls="tb">${more}</button>`);
