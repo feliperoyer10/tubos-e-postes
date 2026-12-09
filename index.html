@@ -155,9 +155,9 @@
       <div class="ctl">
         <div class="pane" id="p-cerca">
           <div class="field">
-            <div class="row"><label for="cl">Comprimento da cerca</label><span class="numo"><input id="clv" type="number" min="1" max="10000" step="1" value="100" inputmode="numeric" aria-label="Comprimento da cerca, em metros"> m</span></div>
-            <input type="range" id="cl" min="1" max="10000" step="1" value="100">
-            <div class="ticks"><span>1 m</span><span>5.000 m</span><span>10.000 m</span></div>
+            <label class="row" for="cl">Comprimento da cerca</label>
+            <div class="unit"><input id="cl" type="number" min="1" max="10000" step="1" value="100" inputmode="numeric" enterkeyhint="done" aria-describedby="cl-d"><span>metros</span></div>
+            <span class="note" id="cl-d">Digite quantos metros de cerca você precisa, de 1 a 10.000 m.</span>
           </div>
           <div class="field">
             <label class="row" for="cs">Distância entre postes <output id="cso" for="cs">2,5 m</output></label>
@@ -178,7 +178,12 @@
             <div class="ticks" id="cpht"><span>1,00 m</span><span>2,00 m</span><span>3,00 m</span></div>
           </div>
           <div class="f cc"><span id="cc-l">Cantos e portões</span><div class="qty"><button type="button" data-d="-1" aria-label="Menos um canto">−</button><input id="cc" type="number" min="0" max="50" value="4" inputmode="numeric" aria-labelledby="cc-l"><button type="button" data-d="1" aria-label="Mais um canto">+</button></div></div>
-          <p class="note">Conta: comprimento ÷ distância + 1. Nos cantos e portões entra o Poste 11×14, reforçado.</p>
+          <div class="field">
+            <label class="row" for="cch">Altura do poste de canto <output id="ccho" for="cch">2,50 m</output></label>
+            <input type="range" id="cch" min="1.5" max="3" step="0.1" value="2.5">
+            <div class="ticks" id="ccht"><span>1,50 m</span><span>3,00 m</span></div>
+          </div>
+          <p class="note">Conta: comprimento ÷ distância + 1. Nos cantos e portões entra o Poste 11×14, reforçado. Uns 30 cm de cada poste ficam enterrados.</p>
           <button class="btn btn-g" type="button" id="cadd">Adicionar à lista</button>
         </div>
         <div class="pane" id="p-linha" hidden>
