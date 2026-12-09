@@ -171,6 +171,13 @@ select:hover,input:hover,textarea:hover{border-color:color-mix(in srgb,var(--ink
 .field .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:700}
 .field output{font-family:var(--st);font-size:26px;letter-spacing:.03em;white-space:nowrap}
 .ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.numo{display:inline-flex;align-items:baseline;gap:4px;font-family:var(--st);font-size:26px;letter-spacing:.03em;white-space:nowrap}
+.numo input{width:5.4ch;min-height:0;font:inherit;letter-spacing:inherit;text-align:right;background:transparent;border:0;border-bottom:2px dashed var(--line);border-radius:0;padding:0 2px;-moz-appearance:textfield;appearance:textfield}
+.numo input::-webkit-inner-spin-button,.numo input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.numo input:hover{border-bottom-color:var(--mut)}
+.numo input:focus{outline:none;border-bottom-color:var(--y)}
+.f.cc{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.f.cc>span{font-size:16px}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;border:0;padding:0;cursor:pointer;--p:50%}
 input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:99px;background:linear-gradient(90deg,var(--y) 0 var(--p),var(--con2) var(--p) 100%)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-11px;border-radius:50%;background:var(--y);border:4px solid var(--gra);box-shadow:0 2px 8px rgba(0,0,0,.3);transition:transform .15s}

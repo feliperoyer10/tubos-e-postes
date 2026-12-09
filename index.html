@@ -155,22 +155,29 @@
       <div class="ctl">
         <div class="pane" id="p-cerca">
           <div class="field">
-            <label class="row" for="cl">Comprimento da cerca <output id="clo" for="cl">100 m</output></label>
-            <input type="range" id="cl" min="10" max="1000" step="10" value="100">
-            <div class="ticks"><span>10 m</span><span>500 m</span><span>1.000 m</span></div>
+            <div class="row"><label for="cl">Comprimento da cerca</label><span class="numo"><input id="clv" type="number" min="1" max="10000" step="1" value="100" inputmode="numeric" aria-label="Comprimento da cerca, em metros"> m</span></div>
+            <input type="range" id="cl" min="1" max="10000" step="1" value="100">
+            <div class="ticks"><span>1 m</span><span>5.000 m</span><span>10.000 m</span></div>
           </div>
           <div class="field">
-            <div class="row">Distância entre postes</div>
-            <div class="chips" role="radiogroup" aria-label="Distância entre postes">
-              <label><input type="radio" name="cs" value="2"><span>2,0 m</span></label>
-              <label><input type="radio" name="cs" value="2.5" checked><span>2,5 m</span></label>
-              <label><input type="radio" name="cs" value="3"><span>3,0 m</span></label>
+            <label class="row" for="cs">Distância entre postes <output id="cso" for="cs">2,5 m</output></label>
+            <input type="range" id="cs" min="1" max="5" step="0.1" value="2.5">
+            <div class="ticks"><span>1,0 m</span><span>3,0 m</span><span>5,0 m</span></div>
+          </div>
+          <div class="field">
+            <div class="row">Poste de linha</div>
+            <div class="chips" role="radiogroup" aria-label="Poste de linha">
+              <label><input type="radio" name="ct" value="cerca" checked><span>Poste de cerca</span></label>
+              <label><input type="radio" name="ct" value="p10"><span>Poste 10×10</span></label>
+              <label><input type="radio" name="ct" value="curvado"><span>Poste curvado</span></label>
             </div>
           </div>
-          <div class="two">
-            <label class="f"><span>Poste de linha</span><select id="cp"></select></label>
-            <div class="f"><span id="cc-l">Cantos e portões</span><div class="qty"><button type="button" data-d="-1" aria-label="Menos um canto">−</button><input id="cc" type="number" min="0" max="50" value="4" inputmode="numeric" aria-labelledby="cc-l"><button type="button" data-d="1" aria-label="Mais um canto">+</button></div></div>
+          <div class="field">
+            <label class="row" for="cph"><span id="cphl">Altura do poste</span> <output id="cpho" for="cph">2,00 m</output></label>
+            <input type="range" id="cph" min="1" max="3" step="0.1" value="2">
+            <div class="ticks" id="cpht"><span>1,00 m</span><span>2,00 m</span><span>3,00 m</span></div>
           </div>
+          <div class="f cc"><span id="cc-l">Cantos e portões</span><div class="qty"><button type="button" data-d="-1" aria-label="Menos um canto">−</button><input id="cc" type="number" min="0" max="50" value="4" inputmode="numeric" aria-labelledby="cc-l"><button type="button" data-d="1" aria-label="Mais um canto">+</button></div></div>
           <p class="note">Conta: comprimento ÷ distância + 1. Nos cantos e portões entra o Poste 11×14, reforçado.</p>
           <button class="btn btn-g" type="button" id="cadd">Adicionar à lista</button>
         </div>

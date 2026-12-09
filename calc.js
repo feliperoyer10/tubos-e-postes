@@ -1,12 +1,20 @@
 /* Concretos Royer: calculadora de quantidade (cerca e trechos de tubo e calha), com desenho que acompanha a conta. */
 (function(){
-const {F,info,fm,n1}=PECAS;
+const {F,info,fm,n1,nm}=PECAS;
 const {$,$$,esc,clampQ,add,fill,kgf,item,toast,go}=Q;
 const fam=id=>F.find(f=>f.id===id);
-const cerca=fam('cerca'),curvo=fam('curvado'),p11=fam('p11');
-const CANTO=p11.v[0]; /* poste dos cantos e portões: 11×14 */
-const POSTS=[...cerca.v.map(v=>({v,label:'Poste de cerca '+v.k})),...curvo.v.map(v=>({v,label:'Poste curvado '+v.k,curvo:1}))];
-$('#cp').innerHTML=POSTS.map((p,i)=>`<option value="${i}"${p.v===cerca.v[cerca.th||0]?' selected':''}>${esc(p.label)}</option>`).join('');
+const CANTO=fam('p11').v[0]; /* poste dos cantos e portões: 11×14 */
+/* poste de linha: cerca, 10×10 ou curvado, na altura escolhida na barra (faixa "aj" de cada um em pecas.js) */
+const alt={};['cerca','p10','curvado'].forEach(id=>{const f=fam(id);alt[id]=f.v[f.th||0].H});
+const tipo=()=>fam($$('input[name=ct]').find(r=>r.checked).value);
+function poste(){const f=tipo(),H=alt[f.id];return{curvo:f.id==='curvado',v:{...f.v[0],n:f.pre+nm(H),k:fm(H),H}}}
+function setTipo(){
+ const f=tipo(),h=$('#cph'),[a,b]=f.aj;
+ h.min=a;h.max=b;h.value=alt[f.id];
+ $('#cphl').textContent=f.id==='curvado'?'Altura do poste (por dentro)':'Altura do poste';
+ $('#cpht').innerHTML=[a,Math.round((a+b)*5)/10,b].map(x=>`<span>${fm(x)}</span>`).join('');
+}
+const MAXL=10000,clampL=n=>Math.max(1,Math.min(MAXL,Math.round(n)||1));
 const LINE=[];
 F.forEach(f=>{if(f.cat!=='Postes')f.v.forEach(v=>LINE.push({v,f}))});
 $('#lp').innerHTML=LINE.map((p,i)=>`<option value="${i}"${p.v.n==='Tubo de 40'?' selected':''}>${esc(p.v.n)} · ${fm(p.v.L)}</option>`).join('');
@@ -16,8 +24,8 @@ const int=n=>Math.round(n).toLocaleString('pt-BR');
 let mode='cerca';
 
 function cercaCalc(){
- const L=+$('#cl').value,s=+$$('input[name=cs]').find(r=>r.checked).value;
- const pos=Math.ceil(L/s-1e-9)+1,p=POSTS[+$('#cp').value];
+ const L=+$('#cl').value,s=+$('#cs').value;
+ const pos=Math.ceil(L/s-1e-9)+1,p=poste();
  const cantos=Math.min(pos,Math.max(0,Math.round(+$('#cc').value)||0)),linha=pos-cantos;
  return{L,s,pos,p,cantos,linha,kg:linha*info(p.v).kgN+cantos*info(CANTO).kgN};
 }
@@ -85,8 +93,9 @@ function draw(){
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=o;
 }
 function out(){
- $('#clo').textContent=int(+$('#cl').value)+' m';$('#llo').textContent=int(+$('#ll').value)+' m';
- fill($('#cl'));fill($('#ll'));draw();
+ $('#cso').textContent=(+$('#cs').value).toFixed(1).replace('.',',')+' m';
+ $('#cpho').textContent=fm(+$('#cph').value);$('#llo').textContent=int(+$('#ll').value)+' m';
+ ['#cl','#cs','#cph','#ll'].forEach(s=>fill($(s)));draw();
 }
 function setMode(m,focus){
  mode=m;
@@ -96,8 +105,19 @@ function setMode(m,focus){
 }
 $('#ctabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)setMode(b.dataset.p)});
 $('#ctabs').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')setMode(mode==='cerca'?'linha':'cerca',true)});
-$('.ctl').addEventListener('input',out);
-$('.ctl').addEventListener('change',e=>{if(e.target.id==='cc'){e.target.value=Math.min(50,Math.max(0,Math.round(+e.target.value)||0));out()}});
+$('.ctl').addEventListener('input',e=>{
+ const t=e.target;
+ if(t.name==='ct')setTipo();
+ else if(t.id==='cph')alt[tipo().id]=+t.value;
+ else if(t.id==='cl')$('#clv').value=t.value;
+ else if(t.id==='clv'){const v=Math.round(+t.value);if(!(v>=1&&v<=MAXL))return;$('#cl').value=v}
+ out();
+});
+$('.ctl').addEventListener('change',e=>{
+ if(e.target.id==='cc'){e.target.value=Math.min(50,Math.max(0,Math.round(+e.target.value)||0));out()}
+ if(e.target.id==='clv'){$('#cl').value=e.target.value=clampL(+e.target.value);out()}
+});
+$('#clv').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
 $('#p-cerca .qty').addEventListener('click',e=>{const d=e.target.closest('[data-d]');if(!d)return;const c=$('#cc');c.value=Math.min(50,Math.max(0,(+c.value||0)+ +d.dataset.d));out()});
 $('#cadd').addEventListener('click',()=>{
  const r=cercaCalc();
@@ -107,5 +127,6 @@ $('#cadd').addEventListener('click',()=>{
 });
 $('#ladd').addEventListener('click',()=>{const r=linhaCalc();add(item(r.p.v,r.n))});
 new ResizeObserver(draw).observe(fig);
+setTipo();
 out();
 })();
