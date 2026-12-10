@@ -18,15 +18,20 @@ const codeOf=f=>{
 };
 const CUBE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>';
 const QTY=n=>`<div class="qty"><button type="button" data-d="-1" aria-label="Menos uma unidade">−</button><input type="number" min="1" max="999" value="1" inputmode="numeric" aria-label="Quantidade: ${esc(n)}"><button type="button" data-d="1" aria-label="Mais uma unidade">+</button></div>`;
+/* barra de comprimento das peças sob medida (f.aj): a mesma no cartão e no visor 3D */
+const lenHTML=(f,H,id)=>`<div class="len"><label for="${id}">Comprimento${f.id=='curvado'?' (medido por dentro)':''}: <b>${fm(H)}</b></label><input id="${id}" type="range" min="${f.aj[0]}" max="${f.aj[1]}" step="0.1" value="${H}"><small>Arraste para escolher, de ${fm(f.aj[0])} até ${fm(f.aj[1])}</small></div>`;
+const lenOf=r=>Math.round(+r.value*100)/100;
+/* a peça num comprimento escolhido: as medidas da primeira, com outro comprimento */
+const atLen=(f,H)=>({...f.v[0],n:f.pre+nm(H),k:fm(H),H});
 
 /* ---------- catálogo ---------- */
 function card(f,i){
  const d=f.th||0,v=f.v[d],x=info(v);
- /* postes (comprimento sob medida, f.aj) mostram a medida num quadro fixo e avisam do visor 3D;
+ /* postes (comprimento sob medida, f.aj) têm a barra de comprimento;
     tubos e calhas com mais de uma medida têm a lista para escolher */
- const pick=f.v.length>1&&!f.aj
-  ?`<label class="f"><span>Medida</span><select data-v>${f.v.map((y,j)=>`<option value="${j}"${j==d?' selected':''}>${esc(y.k)}</option>`).join('')}</select></label>`
-  :`<p class="one">${esc(v.k)}${f.aj?' · outros comprimentos no visor 3D':''}</p>`;
+ const pick=f.aj?lenHTML(f,v.H,'len-'+f.id)
+  :f.v.length>1?`<label class="f"><span>Medida</span><select data-v>${f.v.map((y,j)=>`<option value="${j}"${j==d?' selected':''}>${esc(y.k)}</option>`).join('')}</select></label>`
+  :`<p class="one">${esc(v.k)}</p>`;
  return`<article class="card" data-f="${i}" data-cat="${f.cat}">
   <button class="th ok" type="button" data-open="${f.id}" aria-label="Ver ${esc(f.nome)} em 3D"><img src="thumbs/${f.id}.webp" width="800" height="600" alt="" loading="lazy" decoding="async"><span class="code">${esc(codeOf(f))}</span><span class="v3d">${CUBE}Ver em 3D</span></button>
   <div class="bd"><div><p class="cat">${f.cat}</p><h3>${esc(f.nome)}</h3></div>
@@ -36,6 +41,7 @@ function card(f,i){
   </div></article>`;
 }
 $('#grid').innerHTML=F.map(card).join('');
+$$('#grid .len input').forEach(fill);
 /* as fotos dos cartões ficam em thumbs/<id>.webp, renderizadas a partir dos mesmos modelos 3D;
    ao criar ou mudar o modelo de uma peça, gere a foto dela de novo. Sem a foto, fica só o fundo do cartão. */
 $('#grid').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
@@ -57,14 +63,19 @@ $('#grid').addEventListener('click',e=>{
  const q=$('.qty input',c),d=e.target.closest('[data-d]');
  if(d){q.value=clampQ(+q.value + +d.dataset.d);return}
  if(!e.target.closest('[data-add]'))return;
- const f=F[+c.dataset.f],s=$('select',c);
- add(item(f.v[s?+s.value:(f.th||0)],clampQ(+q.value)));
+ const f=F[+c.dataset.f],s=$('select',c),r=$('.len input',c);
+ add(item(r?atLen(f,lenOf(r)):f.v[s?+s.value:(f.th||0)],clampQ(+q.value)));
  c.classList.remove('added');void c.offsetWidth;c.classList.add('added');
  q.value=1;
 });
 $('#grid').addEventListener('change',e=>{
  if(e.target.matches('.qty input'))e.target.value=clampQ(+e.target.value);
  if(e.target.matches('select[data-v]')){const c=e.target.closest('.card'),x=info(F[+c.dataset.f].v[+e.target.value]);$('.sum',c).textContent=x.sum+' · '+x.kg}
+});
+$('#grid').addEventListener('input',e=>{
+ if(!e.target.matches('.len input'))return;
+ const c=e.target.closest('.card'),H=lenOf(e.target),x=info(atLen(F[+c.dataset.f],H));
+ fill(e.target);$('.len b',c).textContent=fm(H);$('.sum',c).textContent=x.sum+' · '+x.kg;
 });
 
 /* ---------- tabela de medidas ---------- */
@@ -87,8 +98,7 @@ $('#tb').addEventListener('keydown',e=>{if(e.target.closest('.plus'))return;if(e
 
 /* ---------- visor: ficha técnica ---------- */
 $('#psel').innerHTML=['Tubos','Calhas','Postes'].map(c=>`<optgroup label="${c}">${F.map((f,i)=>f.cat===c?`<option value="${i}">${esc(f.nome)}</option>`:'').join('')}</optgroup>`).join('');
-const getV=()=>{const f=F[fi];return f.aj&&f.hc!=null?{...f.v[0],n:f.pre+nm(f.hc),k:fm(f.hc),H:f.hc}:f.v[vi]};
-const lenHTML=(f,v)=>`<div class="len"><label for="vlen">Comprimento${f.id=='curvado'?' (medido por dentro)':''}: <b>${fm(v.H)}</b></label><input id="vlen" type="range" min="${f.aj[0]}" max="${f.aj[1]}" step="0.1" value="${v.H}"><small>Arraste para escolher, de ${fm(f.aj[0])} até ${fm(f.aj[1])}</small></div>`;
+const getV=()=>{const f=F[fi];return f.aj&&f.hc!=null?atLen(f,f.hc):f.v[vi]};
 const specs=x=>{$('#specs').innerHTML=x.rows.map(([k,val])=>`<tr><th>${k}</th><td>${val}</td></tr>`).join('')};
 const ask=v=>{$('#vask').href=`https://wa.me/${WA}?text=${encodeURIComponent('Olá! Vim pelo site e quero saber mais sobre: '+v.n+' ('+info(v).sum+').')}`};
 $('#chips').addEventListener('input',e=>{
@@ -106,13 +116,13 @@ function panel(){
  const f=F[fi],v=getV(),x=info(v);
  $('#psel').value=fi;
  $('#pcat').textContent=f.cat;$('#pname').textContent=v.n;$('#puso').textContent=f.uso;
- $('#chips').innerHTML=f.aj?lenHTML(f,v):f.v.length>1?f.v.map((y,i)=>`<button class="chip" type="button" aria-pressed="${i==vi}" data-i="${i}">${esc(y.k)}</button>`).join(''):'';
+ $('#chips').innerHTML=f.aj?lenHTML(f,v.H,'vlen'):f.v.length>1?f.v.map((y,i)=>`<button class="chip" type="button" aria-pressed="${i==vi}" data-i="${i}">${esc(y.k)}</button>`).join(''):'';
  const r=$('#chips input[type=range]');if(r)fill(r);
  specs(x);ask(v);
  {const sv=secSVG(v),el=$('#sec');$('#bSec').hidden=!sv;el.hidden=!sv||!showSec;el.innerHTML=sv}
 }
-function select(f,v){
- fi=f;vi=v||0;if(F[f].aj)F[f].hc=F[f].v[vi].H;
+function select(f,v,H){
+ fi=f;vi=v||0;if(F[f].aj)F[f].hc=H!=null?H:F[f].v[vi].H;
  panel();if(GL)GL.load();
  try{history.replaceState(null,'','#'+F[fi].id)}catch(e){}
 }
@@ -125,13 +135,13 @@ $('#vadd').addEventListener('click',()=>{add(item(getV(),clampQ(+$('#vq').value)
 
 /* atalhos: [data-open] abre a peça no visor; a[data-cat] filtra o catálogo */
 const goV=()=>$('.viewer').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
-function open(id,v){
+function open(id,v,H){
  const i=F.findIndex(f=>f.id===id);if(i<0)return;
- select(i,v!=null?v:(F[i].th||0));goV();
+ select(i,v!=null?v:(F[i].th||0),H);goV();
 }
 document.addEventListener('click',e=>{
  const o=e.target.closest('[data-open]');
- if(o){e.preventDefault();const c=o.closest('.card'),s=c&&$('select',c);open(o.dataset.open,s?+s.value:null);return}
+ if(o){e.preventDefault();const c=o.closest('.card'),s=c&&$('select',c),r=c&&$('.len input',c);open(o.dataset.open,s?+s.value:null,r?lenOf(r):null);return}
  const k=e.target.closest('a[data-cat]');
  if(k){e.preventDefault();filt(k.dataset.cat);go('produtos')}
 });

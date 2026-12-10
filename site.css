@@ -415,7 +415,7 @@ html{scroll-behavior:auto}
 .chip[aria-pressed=true]{background:var(--btn);color:var(--on-btn);border-color:var(--btn)}
 .len{display:grid;gap:0;width:100%}
 .len span{font-weight:600}
-.len b{font-family:var(--st);font-size:26px;letter-spacing:.03em;font-weight:800}
+.len b{font-family:var(--st);font-size:26px;letter-spacing:.03em;font-weight:800;white-space:nowrap}
 .len small{color:var(--mut);font-size:13px}
 .vspecs{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px}
 .vspecs th,.vspecs td{padding:8px 0;border-bottom:1px solid var(--line);vertical-align:top}
