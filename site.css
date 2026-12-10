@@ -374,8 +374,6 @@ html{scroll-behavior:auto}
 .card .use{font-size:15px}
 .card .sum{font-size:14px;color:var(--mut)}
 .card .one{font-size:15px;font-weight:600;padding:10px 12px;border-radius:10px;background:var(--con)}
-.card .aj{align-self:start;justify-self:start;margin-top:-6px;padding:2px 0;border:0;background:none;color:var(--mut);font:inherit;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.card .aj:hover{color:var(--ink)}
 .lnk{background:none;border:0;padding:0;font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:var(--y);text-decoration-thickness:2px;text-underline-offset:4px;cursor:pointer;text-align:left;align-self:flex-start}
 .lnk:hover{color:var(--y-ink)}
 .card.hide{display:none}
@@ -485,9 +483,6 @@ html{scroll-behavior:auto}
 .card .bd>:not(:first-child){grid-column:1/-1}
 .card h3{font-size:19px;margin-top:2px}
 .card .use{font-size:14px}
-.card .f{display:flex;align-items:center;gap:12px}
-.card .f>span{flex:none}
-.card .f select{flex:1}
 .card .one{padding:8px 12px}
 .card .buy{margin-top:0}
 .card .code{left:5px;top:5px;font-size:12.5px;padding:1px 6px;border-radius:5px}
