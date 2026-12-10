@@ -21,10 +21,12 @@ const QTY=n=>`<div class="qty"><button type="button" data-d="-1" aria-label="Men
 
 /* ---------- catálogo ---------- */
 function card(f,i){
- const v=f.v[f.th||0],x=info(v);
- /* o cartão mostra uma medida só, num quadro fixo; as outras se escolhem no visor 3D */
- const more=f.aj?'outros comprimentos':f.v.length<2?'':f.v.every(y=>y.t=='tubo'||y.t=='meia')?'outros diâmetros':'outras medidas';
- const pick=`<p class="one">${esc(v.k)}${more?' · '+more+' no visor 3D':''}</p>`;
+ const d=f.th||0,v=f.v[d],x=info(v);
+ /* postes (comprimento sob medida, f.aj) mostram a medida num quadro fixo e avisam do visor 3D;
+    tubos e calhas com mais de uma medida têm a lista para escolher */
+ const pick=f.v.length>1&&!f.aj
+  ?`<label class="f"><span>Medida</span><select data-v>${f.v.map((y,j)=>`<option value="${j}"${j==d?' selected':''}>${esc(y.k)}</option>`).join('')}</select></label>`
+  :`<p class="one">${esc(v.k)}${f.aj?' · outros comprimentos no visor 3D':''}</p>`;
  return`<article class="card" data-f="${i}" data-cat="${f.cat}">
   <button class="th ok" type="button" data-open="${f.id}" aria-label="Ver ${esc(f.nome)} em 3D"><img src="thumbs/${f.id}.webp" width="800" height="600" alt="" loading="lazy" decoding="async"><span class="code">${esc(codeOf(f))}</span><span class="v3d">${CUBE}Ver em 3D</span></button>
   <div class="bd"><div><p class="cat">${f.cat}</p><h3>${esc(f.nome)}</h3></div>
@@ -55,13 +57,14 @@ $('#grid').addEventListener('click',e=>{
  const q=$('.qty input',c),d=e.target.closest('[data-d]');
  if(d){q.value=clampQ(+q.value + +d.dataset.d);return}
  if(!e.target.closest('[data-add]'))return;
- const f=F[+c.dataset.f];
- add(item(f.v[f.th||0],clampQ(+q.value)));
+ const f=F[+c.dataset.f],s=$('select',c);
+ add(item(f.v[s?+s.value:(f.th||0)],clampQ(+q.value)));
  c.classList.remove('added');void c.offsetWidth;c.classList.add('added');
  q.value=1;
 });
 $('#grid').addEventListener('change',e=>{
  if(e.target.matches('.qty input'))e.target.value=clampQ(+e.target.value);
+ if(e.target.matches('select[data-v]')){const c=e.target.closest('.card'),x=info(F[+c.dataset.f].v[+e.target.value]);$('.sum',c).textContent=x.sum+' · '+x.kg}
 });
 
 /* ---------- tabela de medidas ---------- */
@@ -128,7 +131,7 @@ function open(id,v){
 }
 document.addEventListener('click',e=>{
  const o=e.target.closest('[data-open]');
- if(o){e.preventDefault();open(o.dataset.open);return}
+ if(o){e.preventDefault();const c=o.closest('.card'),s=c&&$('select',c);open(o.dataset.open,s?+s.value:null);return}
  const k=e.target.closest('a[data-cat]');
  if(k){e.preventDefault();filt(k.dataset.cat);go('produtos')}
 });
