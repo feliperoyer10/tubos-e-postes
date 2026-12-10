@@ -175,9 +175,21 @@ function initGL(){
  }
  const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;ren.setSize(w,h,false);cam.aspect=w/h;if(cur)fit(cam,piv,cur.g,sun,zoom,eDir())});ro.observe(stage);
  const tv=V(0,0,0);
+ /* etiquetas das medidas: ficam dentro do visor e não se encostam; a que está mais abaixo desce até desencostar,
+    deslizando aos poucos (_d) para não pular enquanto a peça gira */
+ function place(dt){
+  const w=stage.clientWidth,h=stage.clientHeight,M=4,G=3;
+  const P=cur.TG.map((g,i)=>{const e=cur.els[i],ew=e.offsetWidth,eh=e.offsetHeight;tv.copy(g.p).applyMatrix4(cur.tg.matrixWorld).project(cam);
+   let x=(tv.x+1)/2*w;if(ew)x=Math.min(w-ew/2-M,Math.max(ew/2+M,x));return{e,ew,eh,x,y:(1-tv.y)/2*h}});
+  const S=P.filter(p=>p.ew).sort((a,b)=>a.y-b.y);
+  S.forEach((p,i)=>{p.ty=p.y;for(let k=0,moved=1;moved&&k<S.length;k++){moved=0;
+   for(let j=0;j<i;j++){const q=S[j];if(Math.abs(p.x-q.x)<(p.ew+q.ew)/2+G&&Math.abs(p.ty-q.ty)<(p.eh+q.eh)/2+G){p.ty=q.ty+(p.eh+q.eh)/2+G;moved=1}}}});
+  P.forEach(p=>{let y=p.y;if(p.ew){const e=p.e;e._d=(e._d||0)+((p.ty-p.y)-(e._d||0))*Math.min(1,dt*10);y=Math.min(h-p.eh/2-M,Math.max(p.eh/2+M,p.y+e._d))}
+   p.e.style.transform=`translate(${p.x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`});
+ }
  function tick(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(spin&&!drag)piv.rotation.y+=dt*.3;
   ren.render(scene,cam);
-  if(cur){const w=stage.clientWidth,h=stage.clientHeight;cur.TG.forEach((g,i)=>{tv.copy(g.p).applyMatrix4(cur.tg.matrixWorld).project(cam);cur.els[i].style.transform=`translate(${((tv.x+1)/2*w).toFixed(1)}px,${((1-tv.y)/2*h).toFixed(1)}px) translate(-50%,-50%)`})}
+  if(cur)place(dt);
   raf=vis&&!document.hidden?requestAnimationFrame(tick):0}
  const kick=()=>{if(!raf&&vis&&!document.hidden){last=performance.now();raf=requestAnimationFrame(tick)}};
  new IntersectionObserver(es=>{vis=es[0].isIntersecting;kick()}).observe(stage);document.addEventListener("visibilitychange",kick);

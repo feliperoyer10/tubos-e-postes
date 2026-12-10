@@ -5,6 +5,8 @@ const CONFIG = {
   marca: 'Concretos Royer',
   whats: '51997523725',  // WhatsApp com DDD, só números. Para trocar o número, mude esta linha e o contato em privacidade.html.
   email: '',             // opcional: preencha (ex.: 'contato@suaempresa.com.br') para mostrar o e-mail no site
+  contador: '',          // código da conta no GoatCounter (o "nome" em nome.goatcounter.com); vazio = contador desligado.
+                         // Ao ligar, conferir a seção "O que o site guarda" em privacidade.html.
   local: [-29.368368, -51.371613],   // latitude e longitude do galpão da fábrica (mapa e Google)
   entrada: [-29.367925, -51.372094]  // ponto de chegada do botão "Como chegar": fim do acesso pela Rua 1º de Junho.
                                      // O Google não conhece o caminho até o galpão; com o galpão como destino, ele manda pelo terreno vizinho.
@@ -133,13 +135,31 @@ $('#form').addEventListener('submit', e => { e.preventDefault(); if (check()) $(
 $('#wa').addEventListener('click', e => {
   if (!check()) { e.preventDefault(); return; }
   updateMsg();
+  evento('whatsapp-pedido', 'Enviou o pedido pelo WhatsApp');
   toast('Abrindo o WhatsApp com o seu pedido', 'Ok');
 });
 $('#copy').addEventListener('click', async () => {
   const t = msg();
+  evento('copiar-pedido', 'Copiou o pedido');
   try { await navigator.clipboard.writeText(t); $('#copied').hidden = true; toast('Pedido copiado: cole no WhatsApp ou no e-mail', 'Ok'); }
   catch (er) { $('#ctext').value = t; $('#copied').hidden = false; $('#ctext').select(); }
 });
+
+/* ---------- contador de visitas (GoatCounter, sem cookies) ----------
+   Liga quando CONFIG.contador tem o código da conta. Só conta no site publicado: não conta no artifact
+   (que abre dentro de outra página), no próprio computador (localhost) nem em arquivo aberto direto.
+   Além das visitas, conta os toques nos botões de WhatsApp, em "Copiar pedido" e em "Como chegar". */
+const conta = !!CONFIG.contador && window.top === window && location.protocol === 'https:' && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+if (conta) {
+  const s = document.createElement('script');
+  s.async = true; s.src = 'https://gc.zgo.at/count.js';
+  s.dataset.goatcounter = `https://${CONFIG.contador}.goatcounter.com/count`;
+  document.head.appendChild(s);
+}
+function evento(path, title) { if (conta && window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path, title, event: true }); }
+[['#fab', 'whatsapp-botao', 'Abriu o WhatsApp pelo botão flutuante'], ['#fwa', 'whatsapp-rodape', 'Abriu o WhatsApp pelo rodapé'], ['#vask', 'whatsapp-peca', 'Perguntou sobre uma peça no WhatsApp']]
+  .forEach(([s, p, t]) => $(s).addEventListener('click', () => evento(p, t)));
+$$('[data-mapa]').forEach(a => a.addEventListener('click', () => evento('como-chegar', 'Abriu o mapa de como chegar')));
 
 /* ---------- contato, menu e atalhos ---------- */
 const hello = `https://wa.me/${WA}?text=${encodeURIComponent('Olá! Vim pelo site e quero falar sobre tubos, calhas e postes de concreto.')}`;
