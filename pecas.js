@@ -11,6 +11,10 @@ const nm=H=>Number.isInteger(H)?H+'m':H.toFixed(2).replace('.',',')+'m';
 const sec=(a,b)=>n1(R(a))+' × '+n1(R(b))+' cm';
 const secP=v=>v.a2?n1(R(v.a))+'/'+n1(R(v.a2))+' × '+n1(R(v.b))+' cm':sec(v.a,v.b);
 const RHO=2400;
+/* viga: vg é a medida dos 4 ferros por fora, um número (quadrada) ou [largura, altura da seção] */
+const vgD=v=>Array.isArray(v.vg)?v.vg:[v.vg,v.vg];
+const vgT=v=>{const[w,h]=vgD(v);return n1(R(Math.min(w,h)))+' × '+n1(R(Math.max(w,h)))+' cm'};
+const fdT=v=>n1(Math.round((v.fd||.005)*10000)/10)+' mm';
 const luzN=v=>v.t=='luz'&&v.Lf&&v.H<v.Lf?{...v,At:v.Ab+(v.At-v.Ab)*v.H/v.Lf,Bt:v.Bb+(v.Bt-v.Bb)*v.H/v.Lf,ht:v.hb+(v.ht-v.hb)*v.H/v.Lf}:v;
 
 /* Medidas de cada diâmetro: [diâmetro, Ø interno, parede, encaixe macho e fêmea].
@@ -25,10 +29,10 @@ const F=[
  {id:'cerca',nome:'Postes de cerca',cat:'Postes',th:2,aj:[1,3],pre:'Poste ',uso:'Para cercas, parreirais e divisas de terreno. Comprimento sob medida, até 3 m.',v:[1.6,1.8,2,2.2,2.4,2.6,3].map(H=>({n:'Poste '+nm(H),k:fm(H),t:'poste',a:.118,a2:.095,b:.088,H,fp:1,fa:[.25,.30],rt:1}))},
  {id:'p10',nome:'Poste 10×10',cat:'Postes',aj:[1,3],pre:'Poste 10x10x',uso:'Poste mais robusto para mourões, cantos de cerca e portões.',v:[{n:'Poste 10x10x2,50m',k:'2,50 m',t:'poste',a:.108,a2:.10,b:.096,H:2.5,fp:1,vg:.07,est:.2}]},
  {id:'p11',nome:'Postes 11×14',aj:[1.5,3],pre:'Poste 11x14x',cat:'Postes',uso:'Postes reforçados, de seção maior, para mourões de canto, portões, alambrados e pequenas estruturas.',v:[[.14,2.5]].map(([s,H])=>({n:'Poste 11x'+n1(R(s))+'x'+nm(H),k:'11×'+n1(R(s))+' · '+fm(H),t:'poste',a:.16,a2:.136,b:.11,H,fp:1,fd:.006,est:.25}))},
- {id:'p16',nome:'Postes 16×14',aj:[1.5,4.3],pre:'Poste 16x14x',cat:'Postes',uso:'Poste reforçado de seção grande, para portões, cantos de alambrado e estruturas que pedem mais força.',v:[3.5,4].map(H=>({n:'Poste 16x14x'+nm(H),k:'16×14 · '+fm(H),t:'poste',a:.195,a2:.16,b:.135,H}))},
+ {id:'p16',nome:'Postes 16×14',aj:[1.5,4.3],pre:'Poste 16x14x',cat:'Postes',uso:'Poste reforçado de seção grande, para portões, cantos de alambrado e estruturas que pedem mais força.',v:[3.5,4].map(H=>({n:'Poste 16x14x'+nm(H),k:'16×14 · '+fm(H),t:'poste',a:.195,a2:.16,b:.135,H,fp:1,fd:.008,vg:[.12,.10],est:.2}))},
  {id:'curvado',nome:'Poste curvado',cat:'Postes',aj:[1.5,2.9],pre:'Poste curvado ',uso:'Poste com a ponta inclinada a 45°, para cercas de segurança com arame farpado ou concertina.',v:[2.3,2.7].map(H=>({n:'Poste curvado '+nm(H),k:fm(H),t:'curvo',a:.129,a2:.097,b:.085,H,pi:.285,po:.34,fp:1,rt:1}))},
- {id:'varal',nome:'Poste de varal',cat:'Postes',aj:[1.5,2.7],pre:'Poste de varal ',uso:'Poste em T para varal de roupas, com travessa no topo para prender os arames.',v:[{n:'Poste de varal 2,50m',k:'2,50 m',t:'varal',a:.115,a2:.092,b:.094,H:2.5,tr:.705,fu:.05,fp:1,vt:.62,fa:[.25,.30]}]},
- {id:'luz',nome:'Poste de luz',cat:'Postes',aj:[3,7],pre:'Poste de luz ',th:1,uso:'Poste para entrada de energia e iluminação de pátios, galpões e propriedades rurais.',v:[4.2,5,6,7].map(H=>({n:'Poste de luz '+nm(H),k:fm(H),t:'luz',Ab:.151,Bb:.14,hb:.137,At:.098,Bt:.105,ht:.107,ch:.012,Lf:7,H}))}
+ {id:'varal',nome:'Poste de varal',cat:'Postes',aj:[1.5,2.7],pre:'Poste de varal ',uso:'Poste em T para varal de roupas, com travessa no topo para prender os arames.',v:[{n:'Poste de varal 2,50m',k:'2,50 m',t:'varal',a:.115,a2:.092,b:.094,H:2.5,tr:.705,fu:.05,fp:1,fd:.006,vt:.62,fa:[.25,.30]}]},
+ {id:'luz',nome:'Poste de luz',cat:'Postes',aj:[3,7],pre:'Poste de luz ',th:1,uso:'Poste para entrada de energia e iluminação de pátios, galpões e propriedades rurais.',v:[4.2,5,6,7].map(H=>({n:'Poste de luz '+nm(H),k:fm(H),t:'luz',Ab:.151,Bb:.14,hb:.137,At:.098,Bt:.105,ht:.107,ch:.012,Lf:7,H,fp:1,fd:.01,cob:.02,est:.2}))}
 ];
 
 function info(v){v=luzN(v);
@@ -45,10 +49,10 @@ function info(v){v=luzN(v);
  else if(v.t=='bloco'){const rr=v.di/2;vol=(v.w*v.h-Math.PI*rr*rr/2)*v.L;
   r.push(['Meia-cana','Ø '+fcm(v.di)],['Largura',fcm(v.w)],['Altura',fcm(v.h)],['Fundo',fcm(v.h-rr)],['Comprimento',fm(v.L)],['Armação','Quadro de ferro 5 mm, 21 × 40 cm no fundo']);
   s='meia-cana Ø '+fcm(v.di)+' · '+n1(R(v.w))+' × '+n1(R(v.h))+' cm · '+fm(v.L);}
- else if(v.t=='poste'){vol=(v.a+(v.a2||v.a))/2*v.b*v.H;if(!v.a2)r.push(['Seção',sec(v.a,v.b)]);else r.push(['Seção','Trapézio'],['Lado maior',fcm(v.a)],['Lado menor',fcm(v.a2)],['Altura da seção',fcm(v.b)],['Acabamento','Lado maior áspero, demais lados lisos']);if(v.rt)r.push(['Ponta','Arredondada em cima']);if(v.fp&&v.vg)r.push(['Armação','Viga com 4 ferros de '+n1((v.fd||.005)*1000)+' mm, amarrados em '+n1(R(v.vg))+' × '+n1(R(v.vg))+' cm'+(v.est?', estribo a cada '+fcm(v.est):'')]);else if(v.fp)r.push(['Armação','4 ferros de '+n1((v.fd||.005)*1000)+' mm de '+fm(v.H-.08)+', a 1,5 cm das faces e 1 cm das laterais'+(v.est?', estribo a cada '+fcm(v.est):'')+(v.fa?' + 2 ferros de apoio de '+fcm(v.fa[1])+' no centro da largura, entre os outros ferros, a '+fcm(v.fa[0])+' da base':'')]);r.push(['Comprimento',fm(v.H)]);s=secP(v)+' · '+fm(v.H);}
- else if(v.t=='curvo'){vol=(v.a+(v.a2||v.a))/2*v.b*(v.pi?v.H+v.po-v.pi:v.H);if(v.a2)r.push(['Seção','Trapézio'],['Lado maior',fcm(v.a)],['Lado menor',fcm(v.a2)],['Altura da seção',fcm(v.b)]);else r.push(['Seção',sec(v.a,v.b)]);if(v.pi)r.push(['Comprimento por dentro',fm(v.H)],['Parte reta por dentro',fm(v.H-v.pi)],['Ponta a 45°',fcm(v.pi)+' por dentro · '+fcm(v.po)+' por fora'+(v.rt?', arredondada':'')]);else r.push(['Comprimento total',fm(v.H)],['Parte reta',fm(v.H-v.c)],['Ponta inclinada',fcm(v.c)+' a 45°']);if(v.fp)r.push(['Armação','4 ferros de '+n1((v.fd||.005)*1000)+' mm']);s=secP(v)+' · '+fm(v.H)+(v.pi?' por dentro':'')+' · ponta a 45°';}
- else if(v.t=='varal'){const bb=v.b||v.a;vol=(v.a+(v.a2||v.a))/2*bb*(v.H+v.tr-v.a);if(v.a2)r.push(['Seção','Trapézio'],['Lado maior',fcm(v.a)],['Lado menor',fcm(v.a2)],['Altura da seção',fcm(bb)]);else r.push(['Seção',sec(v.a,v.a)]);r.push(['Altura do poste',fm(v.H)],['Cabeça (fora a fora)',fcm(v.tr)]);if(v.fu)r.push(['Furos na cabeça','3: a '+fcm(v.fu)+' de cada ponta e 1 no meio']);if(v.fp)r.push(['Armação','4 ferros dobrados, que sobem no poste e entram na cabeça'+(v.vt?' + 2 ferros de '+fcm(v.vt)+' em cima dos furos':'')+(v.fa?' + 2 ferros de apoio de '+fcm(v.fa[1])+', a '+fcm(v.fa[0])+' da base':'')]);s=secP(v)+' · '+fm(v.H)+' · cabeça '+fcm(v.tr)+(v.fu?' · 3 furos':'');}
- else{const ar=(a,b,h)=>(a+b)/2*h-2*((v.ch||0)/Math.SQRT2)**2,A0=ar(v.Ab,v.Bb,v.hb),A1=ar(v.At,v.Bt,v.ht),Am=ar((v.Ab+v.At)/2,(v.Bb+v.Bt)/2,(v.hb+v.ht)/2);vol=v.H*(A0+4*Am+A1)/6;const fs=(a,b,h)=>n1(R(a))+' / '+n1(R(b))+' × '+n1(R(h))+' cm';r.push(['Seção na base',fs(v.Ab,v.Bb,v.hb)],['Seção no topo',fs(v.At,v.Bt,v.ht)],['Como ler','face A / face B × altura'],['Cantos','Chanfrados, uns '+fcm(v.ch)],['Comprimento',fm(v.H)]);s='base '+fs(v.Ab,v.Bb,v.hb)+' · topo '+fs(v.At,v.Bt,v.ht)+' · '+fm(v.H);}
+ else if(v.t=='poste'){vol=(v.a+(v.a2||v.a))/2*v.b*v.H;if(!v.a2)r.push(['Seção',sec(v.a,v.b)]);else r.push(['Seção','Trapézio'],['Lado maior',fcm(v.a)],['Lado menor',fcm(v.a2)],['Altura da seção',fcm(v.b)],['Acabamento','Lado maior áspero, demais lados lisos']);if(v.rt)r.push(['Ponta','Arredondada em cima']);if(v.fp&&v.vg)r.push(['Armação','Viga com 4 ferros de '+fdT(v)+', amarrados em '+vgT(v)+(v.est?', estribo a cada '+fcm(v.est):'')]);else if(v.fp)r.push(['Armação','4 ferros de '+fdT(v)+' de '+fm(v.H-.08)+', a 1,5 cm das faces e 1 cm das laterais'+(v.est?', estribo a cada '+fcm(v.est):'')+(v.fa?' + 2 ferros de apoio de '+fcm(v.fa[1])+' no centro da largura, entre os outros ferros, a '+fcm(v.fa[0])+' da base':'')]);r.push(['Comprimento',fm(v.H)]);s=secP(v)+' · '+fm(v.H);}
+ else if(v.t=='curvo'){vol=(v.a+(v.a2||v.a))/2*v.b*(v.pi?v.H+v.po-v.pi:v.H);if(v.a2)r.push(['Seção','Trapézio'],['Lado maior',fcm(v.a)],['Lado menor',fcm(v.a2)],['Altura da seção',fcm(v.b)]);else r.push(['Seção',sec(v.a,v.b)]);if(v.pi)r.push(['Comprimento por dentro',fm(v.H)],['Parte reta por dentro',fm(v.H-v.pi)],['Ponta a 45°',fcm(v.pi)+' por dentro · '+fcm(v.po)+' por fora'+(v.rt?', arredondada':'')]);else r.push(['Comprimento total',fm(v.H)],['Parte reta',fm(v.H-v.c)],['Ponta inclinada',fcm(v.c)+' a 45°']);if(v.fp)r.push(['Armação','4 ferros de '+fdT(v)]);s=secP(v)+' · '+fm(v.H)+(v.pi?' por dentro':'')+' · ponta a 45°';}
+ else if(v.t=='varal'){const bb=v.b||v.a;vol=(v.a+(v.a2||v.a))/2*bb*(v.H+v.tr-v.a);if(v.a2)r.push(['Seção','Trapézio'],['Lado maior',fcm(v.a)],['Lado menor',fcm(v.a2)],['Altura da seção',fcm(bb)]);else r.push(['Seção',sec(v.a,v.a)]);r.push(['Altura do poste',fm(v.H)],['Cabeça (fora a fora)',fcm(v.tr)]);if(v.fu)r.push(['Furos na cabeça','3: a '+fcm(v.fu)+' de cada ponta e 1 no meio']);if(v.fp)r.push(['Armação','4 ferros de '+fdT(v)+' dobrados, que sobem no poste e entram na cabeça'+(v.vt?' + 2 ferros de '+fcm(v.vt)+' em cima dos furos':'')+(v.fa?' + 2 ferros de apoio de '+fcm(v.fa[1])+', a '+fcm(v.fa[0])+' da base':'')]);s=secP(v)+' · '+fm(v.H)+' · cabeça '+fcm(v.tr)+(v.fu?' · 3 furos':'');}
+ else{const ar=(a,b,h)=>(a+b)/2*h-2*((v.ch||0)/Math.SQRT2)**2,A0=ar(v.Ab,v.Bb,v.hb),A1=ar(v.At,v.Bt,v.ht),Am=ar((v.Ab+v.At)/2,(v.Bb+v.Bt)/2,(v.hb+v.ht)/2);vol=v.H*(A0+4*Am+A1)/6;const fs=(a,b,h)=>n1(R(a))+' / '+n1(R(b))+' × '+n1(R(h))+' cm';r.push(['Seção na base',fs(v.Ab,v.Bb,v.hb)],['Seção no topo',fs(v.At,v.Bt,v.ht)],['Como ler','face A / face B × altura'],['Cantos','Chanfrados, uns '+fcm(v.ch)]);if(v.fp)r.push(['Armação','Viga com 4 ferros de '+fdT(v)+', '+fcm(v.cob)+' para dentro de cada face, afinando junto com o poste até a ponta'+(v.est?', estribo a cada '+fcm(v.est):'')]);r.push(['Comprimento',fm(v.H)]);s='base '+fs(v.Ab,v.Bb,v.hb)+' · topo '+fs(v.At,v.Bt,v.ht)+' · '+fm(v.H);}
  const kg='≈ '+Math.round(vol*RHO)+' kg';r.push(['Peso aproximado',kg]);
  return{rows:r,sum:s,kg,kgN:Math.round(vol*RHO)};
 }
@@ -65,10 +69,10 @@ function secSVG(v){
  const xs=cx-hA-16;o+=L(xs,y0,xs,y1)+L(xs-6,y0,xs+6,y0)+L(xs-6,y1,xs+6,y1)+lab(xs-15,(y0+y1)/2,(v.b?'altura ':'lado ')+fcm(b),1);
  if(v.fp){const fr=(v.fd||.005)/2,hw=d=>a2/2+(a-a2)/2*d/b;
   if(v.est&&!v.vg){const P=[.015+fr,b-.015-fr].map(d=>[(hw(d)-.01-fr)*s,y1-d*s]);o+=`<polygon points="${cx-P[0][0]},${P[0][1]} ${cx+P[0][0]},${P[0][1]} ${cx+P[1][0]},${P[1][1]} ${cx-P[1][0]},${P[1][1]}" fill="none" stroke="#8a4a26" stroke-width="1.5"/>`}
-  if(v.vg){const h=v.vg/2-fr,P=[[-h,b/2+h],[h,b/2+h],[h,b/2-h],[-h,b/2-h]].map(([x,d])=>[cx+x*s,y1-d*s]);o+=`<polygon points="${P.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#8a4a26" stroke-width="1.5"/>`;for(const[x,y]of P)o+=`<circle cx="${x}" cy="${y}" r="${Math.max(3,fr*s)}" fill="#8a4a26"/>`}
+  if(v.vg){const[vw,vh]=vgD(v),hx=vw/2-fr,hz=vh/2-fr,P=[[-hx,b/2+hz],[hx,b/2+hz],[hx,b/2-hz],[-hx,b/2-hz]].map(([x,d])=>[cx+x*s,y1-d*s]);o+=`<polygon points="${P.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#8a4a26" stroke-width="1.5"/>`;for(const[x,y]of P)o+=`<circle cx="${x}" cy="${y}" r="${Math.max(3,fr*s)}" fill="#8a4a26"/>`}
   else for(const d of[.015+fr,b-.015-fr]){const x=(hw(d)-.01-fr)*s,y=y1-d*s;for(const sx of[-1,1])o+=`<circle cx="${cx+sx*x}" cy="${y}" r="${Math.max(3,fr*s)}" fill="#8a4a26"/>`}}
- if(v.fa)for(const d of[.0175,b-.0175])o+=`<circle cx="${cx}" cy="${y1-d*s}" r="${Math.max(3,.0025*s)}" fill="#8a4a26"/>`;
- return`<p>Seção da ponta do poste</p><svg viewBox="0 0 260 ${y1+(tz?42:14)}" role="img" aria-label="Medidas da seção">${o}</svg>`+(v.fp?'<p>● 4 ferros de '+n1((v.fd||.005)*1000)+' mm'+(v.vg?', amarrados em '+n1(R(v.vg))+' × '+n1(R(v.vg))+' cm':'')+(v.est?', estribo a cada '+fcm(v.est):'')+(v.fa?' + 2 de apoio':'')+'</p>':'');
+ if(v.fa)for(const d of[.0175,b-.0175])o+=`<circle cx="${cx}" cy="${y1-d*s}" r="${Math.max(3,(v.fd||.005)/2*s)}" fill="#8a4a26"/>`;
+ return`<p>Seção da ponta do poste</p><svg viewBox="0 0 260 ${y1+(tz?42:14)}" role="img" aria-label="Medidas da seção">${o}</svg>`+(v.fp?'<p>● 4 ferros de '+fdT(v)+(v.vg?', amarrados em '+vgT(v):'')+(v.est?', estribo a cada '+fcm(v.est):'')+(v.fa?' + 2 de apoio':'')+'</p>':'');
 }
 
 /* Materiais e montagem 3D das peças. KO.color muda o tom do concreto; KO.edges=false tira os contornos. */
@@ -90,6 +94,7 @@ function kit(KO){KO=KO||{};
  const pmat=new T.MeshStandardMaterial({color:0x56616d,roughness:.8});
  const holeMat=new T.MeshBasicMaterial({color:0x2b2b29});
  const matT=mat.clone();matT.transparent=true;matT.opacity=.28;matT.depthWrite=false;
+ const matTD=matT.clone();matTD.side=T.DoubleSide;
  const ferroMat=new T.MeshStandardMaterial({color:0x8a4a26,roughness:.55,metalness:.4});
  const ext=(s,d)=>new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false,curveSegments:56});
  const poly=pts=>{const s=new T.Shape();pts.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));s.closePath();return s};
@@ -112,6 +117,11 @@ function kit(KO){KO=KO||{};
    P.push(a2,b2);const t=d.clone().add(n).normalize().multiplyScalar(tk);for(const q of[a2,b2])P.push(q.clone().sub(t),q.clone().add(t));
    TG.push({p:a2.clone().add(b2).multiplyScalar(.5),text})};
   const tag=(p,text)=>TG.push({p,text,soft:1});
+  /* rod: um ferro reto de p até q. estribos: um quadro a cada "step", centrados no comprimento; ring(y,er) dá os 4 cantos do quadro na altura y */
+  const rod=(p,q,r)=>{const d=q.clone().sub(p),l=d.length(),m=new T.Mesh(new T.CylinderGeometry(r,r,l,r>.003?10:8),ferroMat);m.position.copy(p).add(q).multiplyScalar(.5);m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());m.castShadow=true;g.add(m)};
+  const estribos=(H,step,ring)=>{const er=.0021,n=Math.floor((H-.1)/step+1e-6),y0=(H-n*step)/2;
+   for(let k=0;k<=n;k++){const C=ring(y0+k*step,er);for(let i=0;i<4;i++){const p=C[i],q=C[(i+1)%4],e=q.clone().sub(p).normalize().multiplyScalar(er);rod(p.clone().sub(e),q.clone().add(e),er)}}
+   return y0};
   if(v.t=='tubo'||v.t=='meia'){const ri=v.di/2,ro=ri+v.e,L=v.L,zf=L/2+.003;tk=Math.max(.012,ro*.08);
    if(v.m){const hm=v.t=='meia',rm=ri+(v.me||v.e/2),rf=ro-(v.fe||v.e/2),z0=-L/2,z1=L/2-v.m,z2=L/2,zb=z0+(v.f||0);
     const pr=[[ro,z0],[ro,z1],[rm,z1],[rm,z2],[ri,z2],[ri,zb],[rf,zb],[rf,z0],[ro,z0]];
@@ -138,13 +148,13 @@ function kit(KO){KO=KO||{};
    dim(V(w/2,0,-L/2),V(w/2,0,L/2),V(.1,0,0),fm(L));dim(V(-w/2,0,L/2),V(w/2,0,L/2),V(0,0,.1),fcm(w));dim(V(-w/2,0,L/2),V(-w/2,h,L/2),V(-.08,0,0),fcm(h));
   }else if(v.t=='poste'){const{a,b,H}=v;tk=Math.max(.02,H*.012);add(postG(a,b,H,v.a2,v.rt),o.ferro&&v.fp?matT:mat);
    if(o.ferro&&v.fp){const fr=(v.fd||.005)/2,a2=v.a2||a,hw=y=>a2/2+(a-a2)/2*(b/2-y)/b,Lf=H-.08;
-    if(v.vg){const h=v.vg/2-fr;for(const y of[-h,h])for(const sx of[-1,1]){const c=new T.Mesh(new T.CylinderGeometry(fr,fr,Lf,10),ferroMat);c.position.set(sx*h,H/2,-y);c.castShadow=true;g.add(c)}TG.push({p:V(h,H*.62,h),text:'viga: 4 ferros de '+n1((v.fd||.005)*1000)+' mm em '+n1(R(v.vg))+' × '+n1(R(v.vg))+' cm'});
-     /* estribos da viga: quadros em volta dos 4 ferros, a cada v.est (20 cm), centrados no comprimento */
-     if(v.est){const er=.0021,q=v.vg/2+er,up=V(0,1,0),n=Math.floor((H-.1)/v.est+1e-6),y0=(H-n*v.est)/2,C=[V(-q,0,-q),V(q,0,-q),V(q,0,q),V(-q,0,q)];
-      for(let k=0;k<=n;k++)for(let i=0;i<4;i++){const p=C[i].clone(),p2=C[(i+1)%4].clone();p.y=p2.y=y0+k*v.est;const d=p2.clone().sub(p),l=d.length(),m=new T.Mesh(new T.CylinderGeometry(er,er,l+2*er,8),ferroMat);m.position.copy(p).add(p2).multiplyScalar(.5);m.quaternion.setFromUnitVectors(up,d.normalize());g.add(m)}
-      TG.push({p:V(q,y0+v.est,q),text:'estribo a cada '+fcm(v.est)})}}
+    if(v.vg){const[vw,vh]=vgD(v),hx=vw/2-fr,hz=vh/2-fr;for(const z of[-hz,hz])for(const sx of[-1,1])rod(V(sx*hx,.04,z),V(sx*hx,H-.04,z),fr);
+     TG.push({p:V(hx,H*.62,hz),text:'viga: 4 ferros de '+fdT(v)+' em '+vgT(v)});
+     /* estribos da viga: quadros em volta dos 4 ferros, a cada v.est (20 cm) */
+     if(v.est){const y0=estribos(H,v.est,(y,er)=>{const qx=vw/2+er,qz=vh/2+er;return[V(-qx,y,-qz),V(qx,y,-qz),V(qx,y,qz),V(-qx,y,qz)]});
+      TG.push({p:V(vw/2,y0+v.est,vh/2),text:'estribo a cada '+fcm(v.est)})}}
     else for(const s of[.015+fr,b-.015-fr]){const y=b/2-s,x=hw(y)-.01-fr;for(const sx of[-1,1]){const c=new T.Mesh(new T.CylinderGeometry(fr,fr,Lf,10),ferroMat);c.position.set(sx*x,H/2,-y);c.castShadow=true;g.add(c)}}
-    const yt=-b/2+.015+fr;if(!v.vg)TG.push({p:V(hw(yt)-.01-fr,H*.62,-yt),text:'4 ferros de '+n1((v.fd||.005)*1000)+' mm'});
+    const yt=-b/2+.015+fr;if(!v.vg)TG.push({p:V(hw(yt)-.01-fr,H*.62,-yt),text:'4 ferros de '+fdT(v)});
     if(v.est&&!v.vg){const yb=b/2-.015-fr,xb=hw(yb)-.01-fr,xt=hw(yt)-.01-fr,C=[V(-xb,0,-yb),V(xb,0,-yb),V(xt,0,-yt),V(-xt,0,-yt)],er=.0021,up=V(0,1,0);
      for(let h=.06;h<=H-.06;h+=v.est)for(let i=0;i<4;i++){const p=C[i].clone(),q=C[(i+1)%4].clone();p.y=q.y=h;const d=q.clone().sub(p),l=d.length(),m=new T.Mesh(new T.CylinderGeometry(er,er,l+2*fr,8),ferroMat);m.position.copy(p).add(q).multiplyScalar(.5);m.quaternion.setFromUnitVectors(up,d.normalize());g.add(m)}
      TG.push({p:V(xt,.06+v.est,-yt),text:'estribo a cada '+fcm(v.est)})}
@@ -157,7 +167,7 @@ function kit(KO){KO=KO||{};
    if(o.ferro&&v.fp){const fr=(v.fd||.005)/2,a2=v.a2||a,hw=y=>a2/2+(a-a2)/2*(b/2-y)/b,t8=Math.tan(Math.PI/8),up=V(0,1,0),dI=V(s2,s2,0);
     const cyl=(p,q)=>{const d=q.clone().sub(p),l=d.length(),m=new T.Mesh(new T.CylinderGeometry(fr,fr,l,10),ferroMat);m.position.copy(p).add(q).multiplyScalar(.5);m.quaternion.setFromUnitVectors(up,d.normalize());m.castShadow=true;g.add(m)};
     for(const sv of[.015+fr,b-.015-fr]){const y=b/2-sv,x=hw(y)-.01-fr;for(const sx of[-1,1]){const x0=sx*x,pb=V(x0,Hs-x0*t8,-y),pe=pb.clone().add(dI.clone().multiplyScalar(c-x0*t8-.04));cyl(V(x0,.04,-y),pb);cyl(pb,pe)}}
-    const yt=-b/2+.015+fr;TG.push({p:V(-(hw(yt)-.01-fr),Hs*.6,-yt),text:'4 ferros de '+n1((v.fd||.005)*1000)+' mm'})}
+    const yt=-b/2+.015+fr;TG.push({p:V(-(hw(yt)-.01-fr),Hs*.6,-yt),text:'4 ferros de '+fdT(v)})}
    dim(V(-a/2,0,b/2),V(-a/2,Hs,b/2),V(-Math.max(.15,H*.06),0,0),'parte reta '+fm(v.pi?H-v.pi:Hs));tag(V(tx+.2,ty+.08,0),v.pi?'ponta '+fcm(v.pi)+' por dentro · '+fcm(v.po)+' por fora':'ponta '+fcm(c)+' a 45°');
   }else if(v.t=='varal'){const{a,H,tr}=v,b=v.b||a,k=(v.a2||a)/a;tk=Math.max(.02,H*.012);const mm=o.ferro&&v.fp?matT:mat;add(post(a,b,H-a/2,v.a2),mm);
    const bs=new T.Shape();bs.moveTo(-tr/2,H-a);bs.lineTo(tr/2,H-a);bs.lineTo(tr/2,H);bs.lineTo(-tr/2,H);bs.closePath();const bar=ext(bs,b);bar.translate(0,0,-b/2);
@@ -168,7 +178,7 @@ function kit(KO){KO=KO||{};
      for(const sx of[-1,1]){cyl(V(sx*x0,.04,z),V(sx*x0,yb,z));cyl(V(sx*x0,yb,z),V(sx*(tr/2-.04),yb,z))}
      if(v.vt)cyl(V(-v.vt/2,yt,z),V(v.vt/2,yt,z));
      if(v.fa)cyl(V(0,v.fa[0],z),V(0,v.fa[0]+v.fa[1],z))}
-    const yf=-b/2+.015+fr;TG.push({p:V(hw(yf)-.01-fr,H*.45,-yf),text:'4 ferros dobrados'});if(v.vt)TG.push({p:V(v.vt/2-.06,yc+hw(yf)-.015,-yf),text:'2 ferros de '+fcm(v.vt)});if(v.fa)TG.push({p:V(0,v.fa[0]+v.fa[1]/2,-yf),text:'2 ferros de apoio '+fcm(v.fa[1])})}
+    const yf=-b/2+.015+fr;TG.push({p:V(hw(yf)-.01-fr,H*.45,-yf),text:'4 ferros de '+fdT(v)+' dobrados'});if(v.vt)TG.push({p:V(v.vt/2-.06,yc+hw(yf)-.015,-yf),text:'2 ferros de '+fcm(v.vt)});if(v.fa)TG.push({p:V(0,v.fa[0]+v.fa[1]/2,-yf),text:'2 ferros de apoio '+fcm(v.fa[1])})}
    if(v.fu){for(const x of[-tr/2+v.fu,0,tr/2-v.fu])for(const sz of[1,-1]){const m=new T.Mesh(new T.CircleGeometry(.006,20),holeMat);m.position.set(x,H-a/2,sz*(b/2+.001));if(sz<0)m.rotation.y=Math.PI;g.add(m)}tag(V(0,H-a-.1,b/2),'3 furos: a '+fcm(v.fu)+' das pontas e no meio')}
    dim(V(a/2,0,b/2),V(a/2,H,b/2),V(tr/2-a/2+.15,0,0),'altura '+fm(H));dim(V(-tr/2,H,b/2),V(tr/2,H,b/2),V(0,.12,0),'cabeça '+fcm(tr));
   }else{const{H}=v,d=(v.ch||0)/Math.SQRT2;tk=Math.max(.03,H*.012);
@@ -176,7 +186,15 @@ function kit(KO){KO=KO||{};
    const R0=ring(v.Ab,v.Bb,v.hb,0),R1=ring(v.At,v.Bt,v.ht,H),n=R0.length,pts=[];
    for(let i=0;i<n;i++){const j=(i+1)%n;pts.push(R0[i],R0[j],R1[j],R0[i],R1[j],R1[i])}
    for(let i=1;i<n-1;i++){pts.push(R0[0],R0[i+1],R0[i],R1[0],R1[i],R1[i+1])}
-   const geo=new T.BufferGeometry().setFromPoints(pts);geo.setAttribute('uv',new T.Float32BufferAttribute(pts.flatMap(p=>[(p.x+p.z)*3,p.y*3]),2));geo.computeVertexNormals();add(geo,matD);
+   const geo=new T.BufferGeometry().setFromPoints(pts);geo.setAttribute('uv',new T.Float32BufferAttribute(pts.flatMap(p=>[(p.x+p.z)*3,p.y*3]),2));geo.computeVertexNormals();add(geo,o.ferro&&v.fp?matTD:matD);
+   /* viga do poste de luz: 4 ferros com o estribo a v.cob (2 cm) para dentro de cada face, afinando junto com o poste até a ponta.
+      K(y,c) dá os 4 cantos a "c" para dentro das faces na altura y (face A em z>0, face B em z<0, lados inclinados) */
+   if(o.ferro&&v.fp){const fr=(v.fd||.005)/2,
+     K=(y,c)=>{const t=y/H,wA=v.Ab+(v.At-v.Ab)*t,wB=v.Bb+(v.Bt-v.Bb)*t,h=v.hb+(v.ht-v.hb)*t,k=Math.hypot(h,(wA-wB)/2)/h,z=h/2-c,hw=zz=>wB/2+(wA-wB)/2*(zz+h/2)/h-c*k;return[V(-hw(-z),y,-z),V(hw(-z),y,-z),V(hw(z),y,z),V(-hw(z),y,z)]},
+     ob=v.cob+2*.0021+fr,B0=K(.04,ob),B1=K(H-.04,ob);
+    for(let i=0;i<4;i++)rod(B0[i],B1[i],fr);
+    TG.push({p:K(H*.55,ob)[2],text:'viga: 4 ferros de '+fdT(v)+', '+fcm(v.cob)+' para dentro'});
+    if(v.est){const y0=estribos(H,v.est,(y,er)=>K(y,v.cob+er));TG.push({p:K(y0+v.est,v.cob)[2],text:'estribo a cada '+fcm(v.est)})}}
    const fs=(a,b,h)=>n1(R(a))+'/'+n1(R(b))+' × '+n1(R(h))+' cm';
    dim(V(v.Ab/2,0,v.hb/2),V(v.At/2,H,v.ht/2),V(Math.max(.2,H*.06),0,0),'comprimento '+fm(H));tag(V(0,H+.22,0),'topo '+fs(v.At,v.Bt,v.ht));tag(V(v.Ab/2+.55,.45,0),'base '+fs(v.Ab,v.Bb,v.hb));}
   if(o.ferro&&v.qf){const[fw,fl]=v.qf,fy=(v.t=='bloco'?v.h-v.di/2:(v.fb||v.e))/2,fr=.0025;
